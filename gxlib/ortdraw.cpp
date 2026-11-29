@@ -714,47 +714,63 @@ void ort_bond_line::_render(PSWriter& pw, float scalex, uint32_t mask) const {
 //.............................................................................
 //.............................................................................
 ort_angle::ort_angle(const OrtDraw& parent, const TXAngle &a)
-: a_ort_object_list(parent),
-angle(a), Z(0.0f)
+: a_ort_object(parent),
+angle(a)
 {
-  vec3f pa = (a.GetFrom() - a.GetCenter()) * a.GetRadius() + a.GetCenter() - a.GetDrawCenter();
-  vec3f pb = (a.GetTo() - a.GetCenter()) * a.GetRadius() + a.GetCenter() - a.GetDrawCenter();
-  vec3d_alist pts = a.CalcPoints();
-  ort_poly* p = new ort_poly(parent, false, false);
-  p->custom_before = &(*(new TStrList()) << "[8 8] 0 setdash");
-  p->custom_after = &(*(new TStrList()) << "[] 0 setdash");
-  if ((parent.GetColorMode() & ortep_color_lines) != 0) {
-    const TGraphicsStyle& style = a.GetPrimitives().GetStyle();
-    size_t lmi = style.IndexOfMaterial("Lines");
-    if (lmi == InvalidIndex) {
-      lmi = style.IndexOfMaterial("Balls");
-    }
-    if (lmi == InvalidIndex) {
-      lmi = style.IndexOfMaterial("Cylinders");
-    }
-    if (lmi != InvalidIndex) {
-      TGlMaterial& glm = style.GetPrimitiveStyle(lmi).GetProperties();
-      p->color = glm.AmbientF.GetRGB();
-    }
-  }
-  p->points.SetCapacity(pts.Count());
+  vec3f cnt = parent.ProjectPoint(a.GetDrawCenter());
+  vec3f_alist pts = vec3f_alist::FromList(a.CalcPoints());
   for (size_t pi = 0; pi < pts.Count(); pi++) {
-    vec3f pt = parent.ProjectPoint(pts[pi] + a.GetDrawCenter());
-    p->points << pt;
-    if (pi == 0) {
-      Z = pt[2];
+    pts[pi] = parent.ProjectPoint(pts[pi] + a.GetDrawCenter());
+  }
+  for (size_t i = 0; i < a.GetPrimitives().PrimitiveCount(); i++) {
+    const TGlPrimitive& gp = a.GetPrimitives().GetPrimitive(i);
+    //vec3f cnt = parent.ProjectPoint(a.GetCenter());
+    switch (gp.GetOwnerId()) {
+    case 3:
+    case 0: // lines
+    {
+      ort_poly* p = new ort_poly(parent, gp.GetOwnerId() != 0,
+        gp.GetOwnerId() != 0);
+      if (gp.GetOwnerId() == 0) {
+        p->custom_before = &(*(new TStrList()) << "[8 8] 0 setdash");
+        p->custom_after = &(*(new TStrList()) << "[] 0 setdash");
+      }
+      else {
+        p->points << cnt;
+      }
+      if ((parent.GetColorMode() & ortep_color_lines) != 0) {
+        p->color = gp.GetProperties().AmbientF.GetRGB();
+      }
+      p->points.SetCapacity(pts.Count());
+      for (size_t pi = 0; pi < pts.Count(); pi++) {
+        p->points << pts[pi];
+      }
+      parent.objects << p;
+      break;
     }
-    else if (pt[2] > Z) {
-      Z = pt[2];
+    case 1: // balls
+    {
+      uint32_t cl = 0;
+      if ((parent.GetColorMode() & ortep_color_lines) != 0) {
+        cl = gp.GetProperties().AmbientF.GetRGB();
+      }
+      for (size_t pi = 0; pi < pts.Count(); pi += 2) {
+        vec3f cnt = pi + 1 < pts.Count() ? (pts[pi] + pts[pi + 1]) / 2 : pts[pi];
+        ort_circle* c = new ort_circle(parent, cnt,
+          parent.DrawScale * 0.04f, true);
+        c->color = cl;
+        parent.objects << c;
+      }
+      break;
+    }
     }
   }
-  objects << p;
 }
 //.............................................................................
 //.............................................................................
 //.............................................................................
 ort_plane::ort_plane(const OrtDraw& parent, const TXPlane& p)
-: a_ort_object_list(parent),
+: a_ort_object(parent),
   plane(p)
 {
   for (size_t i = 0; i < p.GetPrimitives().PrimitiveCount(); i++) {
@@ -774,7 +790,7 @@ ort_plane::ort_plane(const OrtDraw& parent, const TXPlane& p)
         vec3d v = (p.GetAtom(i).crd() - p.GetCenter()) * 0.9 + p.GetCenter();
         l->points.AddNew(parent.ProjectPoint(v));
       }
-      objects << l;
+      parent.objects << l;
     }
     break;
     case 1: // centroid
@@ -784,7 +800,7 @@ ort_plane::ort_plane(const OrtDraw& parent, const TXPlane& p)
       if ((parent.GetColorMode() & ortep_color_planes) != 0) {
         c->color = gp.GetProperties().AmbientF.GetRGB();
       }
-      objects << c;
+      parent.objects << c;
     }
     break;
     case 2: // ring
@@ -798,7 +814,7 @@ ort_plane::ort_plane(const OrtDraw& parent, const TXPlane& p)
       m.SwapRows(0, 2);
       m[1] = m[2].XProdVec(m[0]).Normalise();
       c->basis = new mat3f(m * parent.app.GetRenderer().GetBasis().GetMatrix());
-      objects.Add(c);
+      parent.objects.Add(c);
     }
     break;
     case 3: // normal
@@ -807,7 +823,6 @@ ort_plane::ort_plane(const OrtDraw& parent, const TXPlane& p)
     break;
     }
   }
-  Z = parent.ProjectPoint(p.GetCenter())[2];
 }
 //.............................................................................
 //.............................................................................
@@ -849,7 +864,7 @@ void ort_poly::render(PSWriter& pw) const {
     pw.drawLines(points, InvalidSize, join);
   }
 
-  //alternative uses - passed olx_object_ptr os checked for validity
+  //alternative uses - passed olx_object_ptr is checked for validity
   for (IIterator<olxstr>::ptr_t i = IndexableIterator::MakeConst(custom_after);
     i->HasNext();)
   {
@@ -861,7 +876,7 @@ void ort_poly::render(PSWriter& pw) const {
   //}
 }
 //.............................................................................
-float ort_poly::get_z() const {
+float ort_poly::get_z_() const {
   float z = 0;
   for (size_t i = 0; i < points.Count(); i++) {
     z += points[i][2];
@@ -1169,7 +1184,7 @@ Direct calculation:
 void OrtDraw::Render(const olxstr& fileName) {
   PSWriter pw(fileName, true);
   Init(pw);
-  TTypeList<a_ort_object> objects;
+  objects.Clear();
   TPtrList<vec3f> all_points;
   TGXApp::AtomIterator ai = app.GetAtoms();
   TGXApp::BondIterator bi = app.GetBonds();
@@ -1566,6 +1581,7 @@ void OrtDraw::Render(const olxstr& fileName) {
   boundary[1] += YOffset;
   boundary[3] += YOffset;
   pw.writeBoundingBox(boundary);
+  objects.Clear();
 }
 //.............................................................................
 void OrtDraw::ContourDrawer::draw(float x1, float y1, float x2, float y2,

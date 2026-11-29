@@ -115,34 +115,20 @@ protected:
   uint32_t get_color(int primitive, uint32_t def = 0xFF) const;
 };
 
-struct a_ort_object_list : public a_ort_object {
-  TTypeList<a_ort_object> objects;
-  a_ort_object_list(const OrtDraw& parent)
-    : a_ort_object(parent)
-  {}
-  void render(PSWriter& pw) const {
-    for (size_t i = 0; i < objects.Count(); i++) {
-      objects[i].render(pw);
-    }
-  }
-};
-
-struct ort_plane : public a_ort_object_list {
+struct ort_plane : public a_ort_object {
   const TXPlane& plane;
-  uint16_t draw_style;
-  float Z;
   ort_plane(const OrtDraw& parent, const TXPlane& plane);
-  float get_z() const { return Z; }
+  float get_z() const { return 0; }
+  void render(PSWriter&) const {}
 protected:
   void _render(PSWriter&, float scalex, uint32_t mask) const;
 };
 
-struct ort_angle : public a_ort_object_list {
+struct ort_angle : public a_ort_object {
   const TXAngle& angle;
-  uint16_t draw_style;
-  float Z;
   ort_angle(const OrtDraw& parent, const TXAngle& angle);
-  float get_z() const { return Z; }
+  float get_z() const { return 0; }
+  void render(PSWriter&) const {}
 protected:
   void _render(PSWriter&, float scalex, uint32_t mask) const;
   uint32_t get_color(int primitive, uint32_t def) const;
@@ -170,6 +156,7 @@ struct ort_poly : public a_ort_object {
   bool fill, join;
   float line_width;
   uint32_t color;
+  mutable olx_object_ptr<float> Z;
   olx_object_ptr<TStrList> custom_before, custom_after;
   ort_poly(const OrtDraw& parent, bool _fill, bool join=true) :
     a_ort_object(parent),
@@ -178,12 +165,14 @@ struct ort_poly : public a_ort_object {
     color(0x0)
   {}
   void render(PSWriter&) const;
-  float get_z() const;
+  float get_z() const { return *(Z.ok() ? Z : (Z = get_z_())); }
   void update_size(evecf& sz) const {
     for (size_t i = 0; i < points.Count(); i++) {
       a_ort_object::update_min_max(sz, points[i]);
     }
   }
+protected:
+  float get_z_() const;
 };
 
 struct ort_circle : public a_ort_object {
@@ -309,8 +298,12 @@ protected:
     void draw(float x1, float y1, float x2, float y2, float z);
   };
   TPtrList<ort_atom> atoms;
+  mutable TTypeList<a_ort_object> objects;
 public:
-  OrtDraw() : app(TGXApp::GetInstance()), basis(app.GetRenderer().GetBasis()) {
+  OrtDraw()
+    : app(TGXApp::GetInstance()),
+    basis(app.GetRenderer().GetBasis())
+  {
     ElpDiv = 36;
     BondDiv = 12;
     PieDiv = 4;
