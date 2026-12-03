@@ -42,7 +42,7 @@ public:
 };
 
 template <typename T>
-class TICStrList : public IOlxObject {
+class TICStrList : public AIterable<T> {
 public:
   virtual size_t Count() const = 0;
   virtual const T& operator [] (size_t idx) const = 0;
@@ -52,6 +52,16 @@ public:
   bool IsEmpty() const { return Count() == 0; }
   bool Contains(const T& i) const { return IndexOf(i) != InvalidIndex; }
   bool Containsi(const T& i) const { return Indexofi(i) != 0; }
+  // interface implementation, must be raw pointer
+  IIterator<T>* iterate() const {
+    return IndexableIterator::MakeCustom<TICStrList, Accessor, T>(this);
+  }
+protected:
+  struct Accessor {
+    static const T& get(const TICStrList& s, size_t idx) {
+      return s[idx];
+    }
+  };
 };
 
 
