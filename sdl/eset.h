@@ -164,7 +164,11 @@ public:
     return rv;
   }
 
-  olxset operator -= (const olxset &s) const {
+  olxset operator -= (const olxset &s) {
+    if (&s == this) {
+      Clear();
+      return *this;
+    }
     for (size_t i = 0; i < s.Count(); i++) {
       size_t idx = IndexOf(s[i]);
       if (idx != InvalidIndex) {
