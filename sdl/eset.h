@@ -164,7 +164,11 @@ public:
     return rv;
   }
 
-  olxset operator -= (const olxset &s) const {
+  olxset operator -= (const olxset &s) {
+    if (&s == this) {
+      Clear();
+      return *this;
+    }
     for (size_t i = 0; i < s.Count(); i++) {
       size_t idx = IndexOf(s[i]);
       if (idx != InvalidIndex) {
@@ -192,8 +196,9 @@ public:
       return s.Get(idx);
     }
   };
+  // interface implementation, must be raw pointer
   IIterator<object_t>* iterate() const {
-    return new IndexableIterator<olxset, ValueAccessor, object_t>(this);
+    return IndexableIterator::MakeCustom<olxset, ValueAccessor, object_t>(this);
   }
 public:
   typedef object_t list_item_type;

@@ -19,7 +19,7 @@
 #include "ipimp.h"
 #include "macroerror.h"
 #include "library.h"
-#include "eaccell.h"
+#include "eaccel.h"
 #include "estlist.h"
 #include "updateth.h"
 #include "macrolib.h"
@@ -206,8 +206,10 @@ protected:
   UpdateThread* _UpdateThread;
   TOnProgress* UpdateProgress, *ActionProgress;
   TStack<TEFile *> LogFiles;
+#ifdef _PYTHON
   static olxcstr &ModuleName();
   static PyObject *PyInit();
+#endif
   TActionQList Action;
   TGlXApp* FParent;
   TArrayList< olx_pair_t<TDUnitCell*, TSpaceGroup*> > UserCells;
@@ -363,7 +365,6 @@ private:
   DefMacro(Exit)
   DefMacro(SetEnv)
   DefMacro(Help)
-  DefMacro(AddLabel)
   DefMacro(Hide)
   DefMacro(Exec)
   DefMacro(Shell)
@@ -517,6 +518,7 @@ private:
   DefFunc(ThreadCount)
   DefFunc(FullScreen)
   DefFunc(Freeze)
+  DefFunc(Appearance)
 //..............................................................................
 public:
   bool IsControl(const olxstr& cname) const;
@@ -592,8 +594,8 @@ private:
   void BadReflectionsTable(bool TableDef=true, bool Create=true);
   void RefineDataTable(bool TableDef=true, bool Create=true);
 
-  TAccellList<olxstr> AccShortcuts;
-  TAccellList<TMenuItem*> AccMenus;
+  TAccelList<olx_pair_t<olxstr, olxstr> > AccShortcuts;
+  TAccelList<TMenuItem*> AccMenus;
 
   olxstr_dict<TMenu*, false> Menus;
   int32_t TranslateShortcut(const olxstr& sk);
