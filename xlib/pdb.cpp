@@ -18,6 +18,52 @@ void TPdb::Clear()  {
   GetAsymmUnit().Clear();
 }
 //..............................................................................
+const double TPdb::PlaceholderBoxMargin = 10;
+//..............................................................................
+bool TPdb::IsPlaceholderCell(const TAsymmUnit& au) {
+  for (int i = 0; i < 3; i++) {
+    if (olx_abs(au.GetAxes()[i] - 1) > 1e-3 ||
+      olx_abs(au.GetAngles()[i] - 90) > 1e-3)
+    {
+      return false;
+    }
+  }
+  // P 1, which is also what a missing or unrecognised space group leaves
+  return au.GetLatt() == -1 && au.MatrixCount() <= 1;
+}
+//..............................................................................
+void TPdb::ReplacePlaceholderCell(TAsymmUnit& au, const olxstr& method) {
+  if (au.AtomCount() == 0) {
+    return;
+  }
+  vec3d mn = au.GetAtom(0).ccrd(), mx = mn;
+  for (size_t i = 1; i < au.AtomCount(); i++) {
+    vec3d::UpdateMinMax(au.GetAtom(i).ccrd(), mn, mx);
+  }
+  /* rounded up to whole angstroems so that the cell survives being written
+  out with any precision
+  */
+  for (int i = 0; i < 3; i++) {
+    au.GetAxes()[i] = ceil(mx[i] - mn[i] + PlaceholderBoxMargin);
+    au.GetAngles()[i] = 90;
+  }
+  au.InitMatrices();
+  for (size_t i = 0; i < au.AtomCount(); i++) {
+    au.GetAtom(i).ccrd() = au.Fractionalise(au.GetAtom(i).ccrd());
+  }
+  olxstr m = olxstr(method).Trim('\'').Trim('"').TrimWhiteChars();
+  if (!m.IsEmpty() && m != '?' && m != '.') {
+    m = olxstr(" (") << m << ')';
+  }
+  else {
+    m.SetLength(0);
+  }
+  TBasicApp::NewLogEntry(logWarning) << "PDB placeholder 1x1x1 cell" << m <<
+    " replaced by a P1 box " << au.GetAxes()[0] << " x " << au.GetAxes()[1] <<
+    " x " << au.GetAxes()[2] << " A; no crystal lattice, cell-dependent "
+    "quantities are not meaningful";
+}
+//..............................................................................
 void TPdb::SaveToStrings(TStrList& Strings) {
   olx_array_ptr<char> bf(120);
   double q[6];
@@ -157,8 +203,14 @@ void TPdb::LoadFromStrings(const TStrList& Strings) {
 
   // for ANISOU: a TER consumes a serial, so serial-1 is not the atom index
   olx_pdict<size_t, TCAtom *> by_serial;
+  // atoms are kept cartesian under a placeholder cell, see IsPlaceholderCell
+  bool placeholder = false;
+  olxstr method;
   for (size_t i = 0; i < Strings.Count(); i++) {
-    if (Strings[i].StartsFromi("CRYST1")) {
+    if (Strings[i].StartsFromi("EXPDTA")) {
+      method = Strings[i].SubStringFrom(6).TrimWhiteChars();
+    }
+    else if (Strings[i].StartsFromi("CRYST1")) {
       toks.StrtokF(Strings[i], CrystF);
       if (toks.Count() < 7) {
         throw TFunctionFailedException(__OlxSourceInfo, "parsing failed");
@@ -185,6 +237,7 @@ void TPdb::LoadFromStrings(const TStrList& Strings) {
       if (toks.Count() > 9) {
         GetAsymmUnit().SetZ(toks[9].ToDouble());
       }
+      placeholder = IsPlaceholderCell(GetAsymmUnit());
     }
     // HETATM too: same layout, ATOM alone drops every ligand, metal and water
     else if (Strings[i].StartsFromi("ATOM") ||
@@ -229,8 +282,9 @@ void TPdb::LoadFromStrings(const TStrList& Strings) {
           by_serial.Add(sn.ToSizeT(), &CA);
         }
       }
-      CA.ccrd() = GetAsymmUnit().Fractionalise(
-        vec3d(toks[8].ToDouble(), toks[9].ToDouble(), toks[10].ToDouble()));
+      const vec3d crd(
+        toks[8].ToDouble(), toks[9].ToDouble(), toks[10].ToDouble());
+      CA.ccrd() = placeholder ? crd : GetAsymmUnit().Fractionalise(crd);
       if (toks.Count() > 11) {
         CA.SetOccu(toks[11].ToDouble());
       }
@@ -293,6 +347,9 @@ void TPdb::LoadFromStrings(const TStrList& Strings) {
         ca->SetUiso((QE[0] + QE[1] + QE[2]) / 3);
       }
     }
+  }
+  if (placeholder) {
+    ReplacePlaceholderCell(GetAsymmUnit(), method);
   }
 }
 //..............................................................................

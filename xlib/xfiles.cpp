@@ -495,6 +495,9 @@ struct CifConnectivityGenerator : public TLattice::IConnectivityGenerator {
 //..............................................................................
 void TXFile::PostLoad(const olxstr &fn, TBasicCFile *Loader, bool replicated) {
   TStopWatch sw(__FUNC__);
+  /* a symmetry operation id holds each lattice translation in 8 bits (see
+  smatd::GenerateId), so no atom may be more than 127 cells from the origin
+  */
   for (size_t i = 0; i < Loader->GetAsymmUnit().AtomCount(); i++) {
     TCAtom &a = Loader->GetAsymmUnit().GetAtom(i);
     if (olx_abs(a.ccrd()[0]) > 127 ||
@@ -502,7 +505,13 @@ void TXFile::PostLoad(const olxstr &fn, TBasicCFile *Loader, bool replicated) {
       olx_abs(a.ccrd()[2]) > 127)
     {
       throw TInvalidArgumentException(__OlxSourceInfo,
-        olxstr("atom coordinates for ").quote() << a.GetLabel());
+        olxstr("atom coordinates for ").quote() << a.GetLabel() <<
+        ": fractional (" << olxstr::FormatFloat(3, a.ccrd()[0]) << ", " <<
+        olxstr::FormatFloat(3, a.ccrd()[1]) << ", " <<
+        olxstr::FormatFloat(3, a.ccrd()[2]) << ") is more than 127 cells "
+        "from the origin, and lattice translations are stored in 8 bits in "
+        "symmetry operation ids. A placeholder or too small cell, or "
+        "coordinates not belonging to this cell, cause this");
     }
   }
   if (!Loader->IsNative()) {

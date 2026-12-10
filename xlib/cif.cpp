@@ -21,6 +21,7 @@
 #include "integration.h"
 #include "label_corrector.h"
 #include "symmcon.h"
+#include "pdb.h"
 
 using namespace exparse::parser_util;
 using namespace cif_dp;
@@ -535,6 +536,8 @@ void TCif::_LoadCurrentMM() {
   olxstr first_model;
   olxstr_dict<size_t, true> id_map;
   size_t skipped_models = 0;
+  // EM and NMR entries: the atoms are kept cartesian until the box is set
+  const bool placeholder = TPdb::IsPlaceholderCell(GetAsymmUnit());
   for (size_t i = 0; i < at->RowCount(); i++) {
     const CifRow &row = (*at)[i];
     if (i_model != InvalidIndex) {
@@ -557,10 +560,11 @@ void TCif::_LoadCurrentMM() {
     }
     TCAtom &ca = GetAsymmUnit().NewAtom(resi);
     // orthogonal angstroems here, unlike the core dictionary
-    ca.ccrd() = GetAsymmUnit().Fractionalise(vec3d(
+    const vec3d crd(
       row[i_x]->GetStringValue().ToDouble(),
       row[i_y]->GetStringValue().ToDouble(),
-      row[i_z]->GetStringValue().ToDouble()));
+      row[i_z]->GetStringValue().ToDouble());
+    ca.ccrd() = placeholder ? crd : GetAsymmUnit().Fractionalise(crd);
     if (i_occu != InvalidIndex) {
       const olxstr o = row[i_occu]->GetStringValue();
       if (o.IsNumber()) {
@@ -602,6 +606,12 @@ void TCif::_LoadCurrentMM() {
   if (skipped_models > 0) {
     TBasicApp::NewLogEntry(logInfo) << "mmCIF: model " << first_model <<
       " loaded, " << skipped_models << " atom(s) of further models ignored";
+  }
+  // before the ADPs and the riding hydrogens, which use the cell
+  if (placeholder) {
+    ICifEntry *e = cif_data.param_map.Find("_exptl.method", 0);
+    TPdb::ReplacePlaceholderCell(GetAsymmUnit(),
+      e == 0 ? EmptyString() : e->GetStringValue());
   }
   //..........................................................................
   // ADPs keyed on the atom_site id: the loop need not list every atom
