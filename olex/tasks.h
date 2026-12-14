@@ -13,11 +13,11 @@
 
 // a scheduled macro
 struct TScheduledTask  {
-  bool Repeatable, NeedsGUI;
+  bool Repeatable, NeedsGUI, Quiet;
   olxstr Task;
   time_t Interval, LastCalled;
   TScheduledTask()
-    : Repeatable(false), NeedsGUI(false), Interval(0), LastCalled(0)
+    : Repeatable(false), NeedsGUI(false), Quiet(false), Interval(0), LastCalled(0)
   {}
 };
 /* some tasks which can be executed at startup, but the main window must be

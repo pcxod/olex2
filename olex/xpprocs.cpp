@@ -4548,6 +4548,7 @@ void TMainForm::macSchedule(TStrObjList &Cmds, const TParamList &Options,
     TScheduledTask& task = Tasks.AddNew();
     task.Repeatable = Options.GetBoolOption('r');
     task.NeedsGUI = Options.GetBoolOption('g');
+    task.Quiet = Options.GetBoolOption('q');
     task.Interval = Cmds[0].ToUInt();
     task.Task = Cmds[1];
     task.LastCalled = TETime::Now();

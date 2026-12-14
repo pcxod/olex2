@@ -792,7 +792,8 @@ void TMainForm::XApp(Olex2App *XA)  {
 
   this_InitMacroD(Schedule,
     "r-repeatable&;"
-    "g-requires GUI"
+    "g-requires GUI&;"
+    "q-quiet: the task is not written to the log each time it runs"
     ,
     fpAny^(fpNone),
     "Schedules a particular macro (second argument) to be executed within "
@@ -1854,6 +1855,7 @@ bool TMainForm::Dispatch(int MsgId, short MsgSubId, const IOlxObject *Sender,
         continue;
       if ((TETime::Now() - Tasks[i].LastCalled) > Tasks[i].Interval) {
         olxstr tmp = Tasks[i].Task;
+        const bool quiet = Tasks[i].Quiet;
         if (!Tasks[i].Repeatable) {
           Tasks.Delete(i);
           i--;
@@ -1861,7 +1863,15 @@ bool TMainForm::Dispatch(int MsgId, short MsgSubId, const IOlxObject *Sender,
         else {
           Tasks[i].LastCalled = TETime::Now();
         }
-        processMacro(tmp, "Scheduled task");
+        if (quiet) {  // polling tasks (every second) would flood the log
+          uint8_t ll = Macros.GetLogLevel();
+          Macros.SetLogLevel(0);
+          processMacro(tmp, "Scheduled task");
+          Macros.SetLogLevel(ll);
+        }
+        else {
+          processMacro(tmp, "Scheduled task");
+        }
       }
     }
     for (size_t i = 0; i < RunWhenVisibleTasks.Count(); i++) {
