@@ -56,7 +56,10 @@ TLog::LogEntry::LogEntry(TLog& _parent, Logging _evt, bool annotate,
 TLog::LogEntry::~LogEntry() {
   volatile olx_scope_cs cs_(parent.GetCriticalSection());
 
-  if (evt == logVerbose && !parent.IsVerbose()) {
+  if (parent.disabled != 0 ||
+    evt == logSkip ||
+    (evt == logVerbose && !parent.IsVerbose()))
+  {
     return;
   }
   buffer << NewLineSequence();
