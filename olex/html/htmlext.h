@@ -204,6 +204,13 @@ public:
     }
     return w;
   }
+  bool IsDefined(const olxstr& Name) const {
+    size_t ind = Objects.IndexOf(Name);
+    if (ind != InvalidIndex) {
+      return true;
+    }
+    return ObjectsState.FindProperties(Name) != 0;
+  }
   size_t ObjectCount() const {  return Objects.Count();  }
   AOlxCtrl* GetObject(size_t i)  {  return Objects.GetValue(i).a;  }
   wxWindow* GetWindow(size_t i)  {  return Objects.GetValue(i).b;  }
