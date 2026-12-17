@@ -154,7 +154,7 @@ private:
   }
 #else
   void init() {
-    basket_n = 0;
+    count = basket_n = 0;
   }
 #endif
 protected:
@@ -216,6 +216,7 @@ public:
 
   void Clear() {
     data.clear();
+    count = 0;
   }
 
   virtual ~TEHashed() {

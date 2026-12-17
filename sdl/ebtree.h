@@ -109,12 +109,10 @@ struct ABTreeEntry {
     return false;
   }
 
-  void copy_from(const ABTreeEntry& e) {
-    value = e.value;
-    left = e.left;
-    right = e.right;
+  void take_payload(ABTreeEntry& src) {
+    value = src.value;
   }
-
+  
   const val_t& get_value() const {
     return value.get_value();
   }
@@ -124,6 +122,94 @@ struct ABTreeEntry {
   }
 
   virtual size_t Count() const { return 1; }
+};
+
+template <typename val_t>
+struct LListTreeEntry : public AIterable<val_t> {
+  typedef DuplicateTreeEntry<val_t> duplicate_value_t;
+  duplicate_value_t* next, * last;
+
+  LListTreeEntry()
+    : next(0), last(0)
+  {}
+
+  ~LListTreeEntry() {
+    clear_duplicates();
+  }
+
+  void clear_duplicates() {
+    while (next != 0) {
+      duplicate_value_t* n = next->next;
+      delete next;
+      next = n;
+    }
+    last = 0;
+  }
+
+  virtual bool add(const val_t& v) {
+    if (last != 0) {
+      last->next = new duplicate_value_t(v);
+      last = last->next;
+    }
+    else {
+      last = next = new duplicate_value_t(v);
+    }
+    return true;
+  }
+
+  struct Itr : public IIterator<val_t> {
+    duplicate_value_t* nxt;
+    Itr(duplicate_value_t* nxt)
+      : nxt(nxt)
+    {}
+
+    bool HasNext() const { return nxt != 0; }
+
+    const val_t& Next() {
+#ifdef OLX_DEBUG
+      if (nxt == 0) {
+        TExceptionBase::ThrowFunctionFailed(__POlxSourceInfo, "no more data");
+      }
+#endif
+      duplicate_value_t* rv = nxt;
+      nxt = nxt->next;
+      return rv->data;
+    }
+  };
+
+  void swap(LListTreeEntry& src) {
+    olx_swap(next, src.next);
+    olx_swap(last, src.last);
+  }
+
+  IIterator<val_t>* iterate() const {
+    return new Itr(next);
+  }
+
+  size_t count() const {
+    size_t cnt = 0;
+    duplicate_value_t* nxt = next;
+    while (nxt != 0) {
+      cnt++;
+      nxt = nxt->next;
+    }
+    return cnt;
+  }
+
+  bool replace(const val_t& o, const val_t& n) {
+    duplicate_value_t* nxt = next;
+    while (nxt != 0) {
+      if (nxt->data == o) {
+        nxt->data = n;
+        return true;
+      }
+      nxt = nxt->next;
+    }
+    return false;
+  }
+private:
+  LListTreeEntry(const LListTreeEntry&) {}
+  LListTreeEntry& operator=(const LListTreeEntry&) { return *this; }
 };
 
 template <class entry_tt, class Comparator=TComparableComparator>
@@ -301,6 +387,9 @@ protected:
 
   public:
   static TBTreeTraverser< BTree_<entry_t, Comparator> > Traverser;
+private:
+  BTree_(const BTree_&) {}
+  BTree_& operator=(const BTree_&) { return *this; }
 };
 
 /*
@@ -357,11 +446,6 @@ struct AVLBTEntry_ : public ABTreeEntry<actual, value_tt > {
     return e;
   }
 
-  void copy_from(const AVLBTEntry_& e) {
-    parent_t::copy_from(e);
-    height = e.height;
-  }
-
   void clear_siblings() {
     this->left = this->right = 0;
   }
@@ -382,84 +466,52 @@ struct AVLTreeEntry : public AVLBTEntry_<AVLTreeEntry<value_tt>, value_tt> {
 template <class value_tt>
 struct AVLTreeEntryEx :
   public AVLBTEntry_<AVLTreeEntryEx<value_tt>, value_tt>,
-  public AIterable<typename value_tt::value_t>
+  public LListTreeEntry<typename value_tt::value_t>
 {
   typedef AVLBTEntry_<AVLTreeEntryEx<value_tt>, value_tt > parent_t;
   typedef AVLTreeEntryEx<value_tt> actual;
   typedef value_tt value_t;
   typedef typename value_t::key_t key_t;
   typedef typename value_t::value_t val_t;
-  typedef DuplicateTreeEntry<val_t> duplicate_value_t;
+  typedef LListTreeEntry<typename value_tt::value_t> ll_t;
 
-  duplicate_value_t* next, * last;
-
-  AVLTreeEntryEx()
-    : next(0), last(0)
-  {}
+  AVLTreeEntryEx() {}
 
   AVLTreeEntryEx(const value_t& value)
-    : parent_t(value),
-    next(0), last(0)
+    : parent_t(value)
   {}
 
   ~AVLTreeEntryEx() {
-    olx_del_obj(next);
   }
 
   void Clear() {
     parent_t::Clear();
-    if (next != 0) {
-      delete next;
-      next = 0;
-    }
+    ll_t::clear_duplicates();
   }
-  void copy_from(const AVLTreeEntryEx& e) {
-    parent_t::copy_from(e);
-    next = e.next;
-    last = e.last;
+
+  void take_payload(AVLTreeEntryEx& src) {
+    this->value = src.value;
+    ll_t::swap(src);
   }
 
   virtual bool AddSame(const val_t& v) {
-    if (last != 0) {
-      last->next = new duplicate_value_t(v);
-      last = last->next;
-    }
-    else {
-      last = next = new duplicate_value_t(v);
-    }
-    return true;
+    return ll_t::add(v);
   }
 
-  struct Itr : public IIterator<val_t> {
-    duplicate_value_t* nxt;
-    Itr(duplicate_value_t* nxt)
-      : nxt(nxt)
-    {}
-
-    bool HasNext() const { return nxt != 0; }
-
-    const val_t& Next() {
-      if (nxt == 0) {
-        return 0;
-      }
-      duplicate_value_t* rv = nxt;
-      nxt = nxt->next;
-      return rv->data;
-    }
-  };
+  virtual size_t Count() const {
+    return ll_t::count() + 1;
+  }
 
   IIterator<val_t>* iterate() const {
-    return new Itr(next);
+    return ll_t::iterate();
   }
 
-  size_t Count() const { 
-    size_t cnt = 1;
-    duplicate_value_t* nxt = next;
-    while (nxt != 0) {
-      cnt++;
-      nxt = nxt->next;
+  bool replace(const val_t& o, const val_t& n) {
+    if (o == this->value.value) {
+      this->value.value = n;
+      return true;
     }
-    return cnt;
+    return ll_t::replace(o, n);
   }
 };
 
@@ -556,40 +608,27 @@ public:
     }
     else {
       if (node->left == 0 || node->right == 0) {
-        entry_t* e = node->left == 0 ? node->right : node->left;
-        size_t rc;
-        if (e == 0) {
-          e = node;
-          rc = e->Count();
-          node = 0;
-        }
-        else {
-          rc = e->Count();
-          node->copy_from(*e);
-          e->clear_siblings();
-        }
-        delete e;
+        entry_t* child = node->left == 0 ? node->right : node->left;
+        this->_Count -= node->Count();
         this->_LeafCount--;
-        this->_Count -= rc;
+        node->clear_siblings();  // so the destructor leaves child alone
+        delete node;
+        return child;            // 0 for a leaf
       }
       else {
         entry_t* e = parent_t::leftmost(node->right);
-        node->value.key = e->value.key;
+        node->take_payload(*e);
         node->right = delete_recursive(node->right, node->value.key);
       }
-      return node;
-    }
-    if (node == 0) {
-      return 0;
     }
     node->update_height();
     return rebalance_d(node);
   }
 
   virtual bool insert_(const value_t& e) {
-    size_t lc = this->_LeafCount;
+    size_t lc = this->_Count;
     this->Root = insert_recursive(this->Root, e);
-    return this->_LeafCount > lc;
+    return this->_Count > lc;
   }
 
   virtual bool delete_(const key_t& key) {
@@ -742,89 +781,52 @@ struct RBTreeEntry : public RBTreeEntry_<RBTreeEntry<value_tt>, value_tt> {
 template <class value_tt>
 struct RBTreeEntryEx :
   public RBTreeEntry_<RBTreeEntryEx<value_tt>, value_tt>,
-  public AIterable<typename value_tt::value_t> 
+  public LListTreeEntry<typename value_tt::value_t>
 {
   typedef RBTreeEntry_<RBTreeEntryEx<value_tt>, value_tt > parent_t;
   typedef RBTreeEntryEx<value_tt> actual;
   typedef value_tt value_t;
   typedef typename value_t::key_t key_t;
   typedef typename value_t::value_t val_t;
-  typedef DuplicateTreeEntry<val_t> duplicate_value_t;
+  typedef LListTreeEntry<typename value_tt::value_t> ll_t;
 
-  duplicate_value_t* next, * last;
-
-  RBTreeEntryEx()
-    : next(0), last(0)
-  {}
+  RBTreeEntryEx() {}
 
   RBTreeEntryEx(const value_t& value)
-    : parent_t(value),
-    next(0), last(0)
+    : parent_t(value)
   {}
 
   ~RBTreeEntryEx() {
-    olx_del_obj(next);
+  }
+
+  void Clear() {
+    parent_t::Clear();
+    ll_t::clear_duplicates();
   }
 
   virtual bool AddSame(const val_t& v) {
-    if (last != 0) {
-      last->next = new duplicate_value_t(v);
-      last = last->next;
-    }
-    else {
-      last = next = new duplicate_value_t(v);
-    }
-    return true;
+    return ll_t::add(v);
   }
 
-  struct Itr : public IIterator<val_t> {
-    duplicate_value_t* nxt;
-    Itr(duplicate_value_t* nxt)
-      : nxt(nxt)
-    {}
+  void take_payload(RBTreeEntryEx& src) {
+    this->value = src.value;
+    ll_t::swap(src);
+  }
 
-    bool HasNext() const { return nxt != 0; }
-
-    const val_t& Next() {
-#ifdef OLX_DEBUG
-      if (nxt == 0) {
-        TExceptionBase::ThrowFunctionFailed(__POlxSourceInfo, "no more data");
-      }
-#endif
-      duplicate_value_t* rv = nxt;
-      nxt = nxt->next;
-      return rv->data;
-    }
-  };
+  virtual size_t Count() const {
+    return ll_t::count() + 1;
+  }
 
   IIterator<val_t>* iterate() const {
-    return new Itr(next);
+    return ll_t::iterate();
   }
 
-  size_t Count() const {
-    size_t cnt = 1;
-    duplicate_value_t* nxt = next;
-    while (nxt != 0) {
-      cnt++;
-      nxt = nxt->next;
-    }
-    return cnt;
-  }
-
-  bool replace(const val_t & o, const val_t& n) {
+  bool replace(const val_t& o, const val_t& n) {
     if (o == this->value.value) {
       this->value.value = n;
       return true;
     }
-    duplicate_value_t* nxt = next;
-    while (nxt != 0) {
-      if (nxt->data == o) {
-        nxt->data = n;
-        return true;
-      }
-      nxt = nxt->next;
-    }
-    return false;
+    return ll_t::replace(o, n);
   }
 };
 
@@ -879,7 +881,7 @@ public:
       // ndde has 1 child
       if (node == this->Root) {
         // node is root, assign the value of u to v, and delete u
-        node->value = u->value;
+        node->take_payload(*u);
         node->left = node->right = 0;
         delete u;
       }
@@ -906,17 +908,15 @@ public:
       }
       return;
     }
-
     // node has 2 children, swap values with successor and recurse
-    olx_swap(u->value, node->value);
+    node->take_payload(*u);
     delete_node(u);
   }
 
   bool insert_value(const value_t& v) {
-    entry_t* nn = new entry_t(v);
     if (this->Root == 0) {
-      nn->color = 'B';
-      this->Root = nn;
+      this->Root = new entry_t(v);
+      this->Root->color = 'B';
       this->_Count = this->_LeafCount = 1;
       return true;
     }
@@ -929,6 +929,7 @@ public:
       }
       return false;
     }
+    entry_t* nn = new entry_t(v);
     nn->parent = tmp.a;
     if (tmp.b < 0) {
       tmp.a->left = nn;
