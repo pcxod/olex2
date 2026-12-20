@@ -625,9 +625,9 @@ PythonExt::~PythonExt() {
   Instance() = 0;
 }
 //.............................................................................
-void PythonExt::ProfileAll() {
+void PythonExt::ProfileAll(bool v) {
   for (size_t i = 0; i < ToDelete.Count(); i++) {
-    ToDelete[i]->EnableProfiling(true);
+    ToDelete[i]->EnableProfiling(v);
   }
 }
 //.............................................................................
@@ -832,7 +832,7 @@ void PythonExt::funLogLevel(const TStrObjList& Params, TMacroData& E) {
 }
 
 void funProfileAll(const TStrObjList& Params, TMacroData& E) {
-  PythonExt::GetInstance()->ProfileAll();
+  PythonExt::GetInstance()->ProfileAll(Params[0].ToBool());
 }
 //.............................................................................
 TLibrary* PythonExt::ExportLibrary(const olxstr& name) {

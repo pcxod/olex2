@@ -228,7 +228,7 @@ public:
     return Instance();
   }
 
-  void ProfileAll();
+  void ProfileAll(bool v);
 
   PyObject* GetProfileInfo();
   // building string
