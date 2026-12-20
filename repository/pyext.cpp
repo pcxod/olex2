@@ -846,7 +846,8 @@ TLibrary* PythonExt::ExportLibrary(const olxstr& name) {
       "Exports the library to a folder"));
   Library->Register(
     new TMacro<PythonExt>(this, &PythonExt::macReset,
-      "Reset", EmptyString(), fpNone));
+      "Reset", EmptyString(), fpNone,
+      "Starts Python again"));
   Library->Register(
     new TMacro<PythonExt>(this, &PythonExt::macRun,
       "Run", EmptyString(),

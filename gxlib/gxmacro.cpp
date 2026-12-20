@@ -58,7 +58,8 @@ void GXLibMacros::Export(TLibrary& lib) {
     "Grow",
     "b-grows all visible grow bonds (when in a grow mode)",
     fpAny | psFileLoaded,
-    EmptyString()),
+    "With -b grows along all the grow bonds currently shown; without it the "
+    "general procedure is used"),
     libChain
     );
 
@@ -96,16 +97,16 @@ void GXLibMacros::Export(TLibrary& lib) {
     " resolution shell is weighted by its residual power above the noise the"
     " refinement weights imply&;"
     "scale-scale to use for difference maps, [external], external-forced, sigma,"
-    " shelx. External may be replace with shelx if the two differ too much.&;"
+    " shelx. External may be replaced with shelx if the two differ too much.&;"
     "anom_only-Create Fc Map only using anomalous dispersion scattering factor,"
     " neglecting atom contribution&;"
-    "r-resolution in Angstrems&;"
+    "r-resolution in Angstroms&;"
     "i-integrates the map&;"
     "m-mask the structure&;"
     "map-show map[true]&;"
     "stats-only prints stats on the calculated map ignoring any other options but 'scale'&;"
     , fpNone | psFileLoaded,
-  "Calculates fourier map of selected type");
+  "Calculates Fourier map of selected type");
 
   gxlib_InitMacro(Qual,
     EmptyString(),
@@ -129,14 +130,21 @@ void GXLibMacros::Export(TLibrary& lib) {
   /* joke code, left without descriptions on purpose: boo/unboo Halloween,
   eggy/uneggy Easter, hohoho/unhohoho Christmas skin on/off
   */
-  gxlib_InitMacro(Boo, EmptyString(), fpNone, EmptyString());
-  gxlib_InitMacro(Unboo, EmptyString(), fpNone, EmptyString());
-  gxlib_InitMacro(Eggy, EmptyString(), fpNone, EmptyString());
-  gxlib_InitMacro(Uneggy, EmptyString(), fpNone, EmptyString());
-  gxlib_InitMacro(Hohoho, EmptyString(), fpNone, EmptyString());
-  gxlib_InitMacro(Unhohoho, EmptyString(), fpNone, EmptyString());
+  gxlib_InitMacro(Boo, EmptyString(), fpNone,
+    "Halloween look for the atoms");
+  gxlib_InitMacro(Unboo, EmptyString(), fpNone,
+    "Ends the Halloween look");
+  gxlib_InitMacro(Eggy, EmptyString(), fpNone,
+    "Easter look for the atoms");
+  gxlib_InitMacro(Uneggy, EmptyString(), fpNone,
+    "Ends the Easter look");
+  gxlib_InitMacro(Hohoho, EmptyString(), fpNone,
+    "Christmas look for the atoms");
+  gxlib_InitMacro(Unhohoho, EmptyString(), fpNone,
+    "Ends the Christmas look");
   // joke code: 'order 66' plays a little space-fight movie
-  gxlib_InitMacro(Order, EmptyString(), fpOne | psFileLoaded, EmptyString());
+  gxlib_InitMacro(Order, EmptyString(), fpOne | psFileLoaded,
+    "A short animation for film fans. Arguments: 66");
   gxlib_InitMacro(Cartoon,
     "c-colour mode: chain, rainbow (along the chain, N terminus blue),"
     " polarity (lipophilic or hydrophilic), charge (acidic, basic or neutral),"
@@ -175,7 +183,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     " default radius for covalent bonds is 0.1A and for H-bonds is 0.02A. To "
     "set radius for H-bonds use:"
     "\n\tbrad R hbonds"
-    "\nAny particula bond type can also be specified like:\n\tbrad 0.5 C-H"
+    "\nAny particular bond type can also be specified like:\n\tbrad 0.5 C-H"
     "\nNote that the heavier atom type is always first"
     );
   gxlib_InitMacro(TelpV, EmptyString(), fpOne,
@@ -187,7 +195,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     "co-chemical occupancy&;"
     "c-charge&;"
     "clear-[true] clear current mode&;"
-    "ch-chiraliry&;"
+    "ch-chirality&;"
     "f-fixed parameters&;"
     "h-show hydrogen atom labels&;"
     "i-display labels for identity atoms only&;"
@@ -204,7 +212,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     "u-Uiso&;"
     ,
     fpAny|fpAny_Options,
-    "Shows/hides atom labels. Options may work as argument too. No options/args toggles the"
+    "Shows/hides atom labels. Options may work as argument too. No options/args toggles the "
     "labels visibility [a boolean value can be used as an arg]");
   gxlib_InitMacro(Label,
     "type-type of labels to make - subscript, brackets, default&;"
@@ -217,7 +225,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     "Creates moveable labels for provided atoms/bonds/angles (selection)");
   gxlib_InitMacro(AddLabel,
     "f-font name [the atom label font]&;"
-    "s-structure label [false] - labels has structure lifespan&;"
+    "s-structure label [false] - label has structure lifespan&;"
     ,
     fpThree | fpFive,
     "Adds a new label to the collection named by the first argument.\n"
@@ -236,15 +244,15 @@ void GXLibMacros::Export(TLibrary& lib) {
   gxlib_InitMacro(Info,
     "s-sorts the atom list&;p-coordinate precision [3]&;f-print fractional "
     "coordinates vs Cartesian [true]&;"
-    "c-copy the printed information ito the clipboard",
+    "c-copy the printed information into the clipboard",
     fpAny,
-    "Prints out information for gived [all] atoms");
+    "Prints out information for given [all] atoms");
   gxlib_InitMacro(ShowQ,
     "wheel-number of peaks to hide (if negative) or to show ",
     fpNone|fpOne|fpTwo,
     "Traverses the three states - peaks and peak bonds are visible, only peaks"
     " visible, no peaks or peak bonds. One numeric argument is taken to "
-    "increment/decrement the numegbr of visibe peaks. Two aruments are taken "
+    "increment/decrement the number of visible peaks. Two arguments are taken "
     "to control the visibility of atoms or bonds, like in: 'showq a true' or "
     "'showq b false'");
   gxlib_InitMacro(Load,
@@ -257,12 +265,12 @@ void GXLibMacros::Export(TLibrary& lib) {
     "Sets view normal to the normal of the selected plane, to a bond or mean "
     "line");
   gxlib_InitMacro(Matr,
-    "r-used reciprocal cell instead",
+    "r-use the reciprocal cell instead",
     fpNone|fpOne|fpTwo|fpThree|fpNine,
     "Displays or sets current orientation matrix. For single argument, 1,2,3 "
     "001, 111, etc values are acceptable, two values taken are of the klm "
     "form, which specify a view from k1*a+l1*b+m1*c to k2*a+l2*b+m2*c, three "
-    "values pecify the view normal and nine values provide a full matrix");
+    "values specify the view normal and nine values provide a full matrix");
   gxlib_InitMacro(Line,
     "n-just sets current view normal to the line without creating the object"
     " or the collection name to put the bond to&;"
@@ -279,10 +287,12 @@ void GXLibMacros::Export(TLibrary& lib) {
   gxlib_InitMacro(Mpln,
     "n-just orient, do not create plane&;"
     "r-create regular plane&;"
-    "we-use weights proportional to the (atomic mass)^we&;"
+    "we-use weights proportional to the (atomic number)^we&;"
     "rings-creates planes for rings template, like NC5&;",
     fpAny,
-    "Sets current view along the normal of the best plane");
+    "Creates the best plane through at least 3 given/selected atoms and prints "
+    "the distances of the atoms from it, its equation, centroid and RMSD. With "
+    "-n only turns the view along the plane normal");
   gxlib_InitMacro(Lpln,
     EmptyString(),
     fpThree,
@@ -306,7 +316,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     fpNone|fpOne|psFileLoaded,
   "Groups current visible objects or selection");
   gxlib_InitMacro(Fmol, EmptyString(), fpNone|psFileLoaded,
-    "Shows all fragments (as opposite to uniq)");
+    "Shows all fragments (as opposed to uniq)");
   gxlib_InitMacro(Sel,
     "a-select all&;"
     "u-unselect all&;"
@@ -326,15 +336,15 @@ void GXLibMacros::Export(TLibrary& lib) {
     "\n sel isot/anis - selects isotropic or anisotropic atoms"
     "\n sel fvar 1 - selects all atoms parameters of which depend on the fvar 1"
     "\n\n"
-    "An extended syntax include keyword 'where' and 'rings' which "
+    "An extended syntax includes the keywords 'where' and 'rings' which "
     "allow selecting atoms and bonds according to their properties, like type "
     "and length or rings of particular connectivity like C6 or NC5. If the "
     "'where' keyword is used, logical operators, like and (&&), and or (||) "
     "can be used to refine the selection. For example:"
-    "\nsel atoms where atom.bai.z > 2 - to select all atoms heavier after H"
+    "\nsel atoms where atom.bai.z > 2 - to select all atoms heavier than H"
     "\nsel bonds where bond.length > 2 - to select all bonds longer than 2 A"
     "\nsel bonds where bond.b.bai.z == 1 - to select all bonds where the "
-    "lightest atoms is H. Other extensions include 'sel atom bonds' and "
+    "lightest atom is H. Other extensions include 'sel atom bonds' and "
     "'sel bond atoms' and 'sel collection [wildcards]'"
     );
   gxlib_InitMacro(Uniq, EmptyString(), fpAny | psFileLoaded,
@@ -369,13 +379,15 @@ void GXLibMacros::Export(TLibrary& lib) {
     "ShelXL refinement with negative 'MORE' like 'MORE -1' option or from the "
     "olex2.refine");
   gxlib_InitMacro(CalcVoid,
-    "d-distance from Van der Waals surface [0]&;r-resolution[0.2]&;"
-    "p-precise calculation&;"
+    "d-extra distance in A added to the Van der Waals radii [0]&;"
+    "r-grid step in A [0.2], not less than 0.005&;"
+    "p-precise calculation: every grid point is tested&;"
     "i-invert the map for rendering",
     fpNone|fpOne|psFileLoaded,
-      "Calculates solvent accessible void and packing parameters; optionally "
-      "accepts a file with space separated values of Atom Type and radius, an "
-      "entry a line");
+      "Finds the space not filled by the Van der Waals spheres of the atoms: "
+      "occupied volume, the largest spherical void and its centre, channels "
+      "along the cell axes. Shows the distance map. Optionally accepts a file "
+      "with an element symbol and a radius on each line");
   gxlib_InitMacro(LstGO,
     EmptyString(),
     fpNone,
@@ -385,7 +397,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     "s-create separate boxes for fragments",
     (fpAny)|psFileLoaded,
     "Calculates wrapping box around provided box using the set of best, "
-    "intermidiate and worst planes");
+    "intermediate and worst planes");
   gxlib_InitMacro(Center,
     "z-also recalculates the scene zoom",
     (fpAny)|psFileLoaded,
@@ -393,24 +405,24 @@ void GXLibMacros::Export(TLibrary& lib) {
   gxlib_InitMacro(ChemDraw,
     "u-clear the drawing; be careful as it also clears model customisations",
     fpAny|psFileLoaded,
-    "Changes the view to show aromatic rings and double/tripple bonds.");
+    "Changes the view to show aromatic rings and double/triple bonds.");
   gxlib_InitMacro(Direction,
     EmptyString(),
     fpNone,
-    "Prints current orientation of the model in factional coordinates");
+    "Prints current orientation of the model in fractional coordinates");
   gxlib_InitMacro(Individualise,
     EmptyString(),
     fpAny,
     "Moves provided atoms to individual collections, so that the atom "
     "properties, such as draw style and appearance can be changed separately "
-    "of the group. The first call to this macro creates a group unique to the"
+    "from the group. The first call to this macro creates a group unique to the"
     " asymmetric unit, the second call makes the atom unique to the lattice");
   gxlib_InitMacro(Collectivise,
     EmptyString(),
     fpAny,
-    "Does the opposite to the Individialise. If provided atoms are unique to "
-    "the lattice a call to this function makes them uniq to the asymmetric "
-    "unit, the following call makes the uniq to the element type");
+    "Does the opposite of Individualise. If provided atoms are unique to "
+    "the lattice a call to this function makes them unique to the asymmetric "
+    "unit, the following call makes them unique to the element type");
   gxlib_InitMacro(Poly,
     EmptyString(),
     (fpAny^fpNone)|psFileLoaded,
@@ -430,7 +442,7 @@ void GXLibMacros::Export(TLibrary& lib) {
     "s-subgraph match&;"
     "w-use non-unit weights [ZO - atomic number X occupancy], Z - atomic number"
     ", EM - atomic mass, AM - atomic mass X occupancy, O - occupancy&;"
-    "n-naming. If the value a symbol [or set of] this is appended to the "
+    "n-naming. If the value is a symbol [or a set of symbols], it is appended to the "
     "label, '$xx' replaces the symbols after the atom type symbol with xx, "
     "leaving the ending, '-xx' - changes the ending of the label with xx&;"
     "a-align&;"
@@ -439,8 +451,8 @@ void GXLibMacros::Export(TLibrary& lib) {
     "esd-calculate esd (works for pairs only)&;"
     "h-excludes H atoms from matching and the RMSD calculation&;"
     "cm-copies the transformation matrix suitable for sgen to clipboard&;"
-    "o-matches overlayed lattices&;"
-    "m-moves the atoms to the overlayed position permanently. Only valid for "
+    "o-matches overlaid lattices&;"
+    "m-moves the atoms to the overlaid position permanently. Only valid for "
     "two atoms groups and selection of at least three atom pairs&;"
     "p-uses proximity match vs full graph match&;"
     "pcc-checks connectivity for the proximity match [true]&;"
@@ -464,14 +476,14 @@ void GXLibMacros::Export(TLibrary& lib) {
     fpAny | psFileLoaded,
     "Creates a projection from the selected atom onto a sphere, coloring each "
     "point on the sphere with a unique color corresponding to fragments. For "
-    "reference see Guzei, I.A., Wendt, M.Dalton Trans., 2006, 3991-3999.");
+    "reference see Guzei, I.A., Wendt, M. Dalton Trans., 2006, 3991-3999.");
 
   gxlib_InitMacro(OFileDel, EmptyString(), fpOne,
-    "Deletes overlayed file specified by index");
+    "Deletes overlaid file specified by index");
   gxlib_InitMacro(OFileSwap, EmptyString(), fpNone | fpOne,
     "Sets current file to which all commands are applied");
   gxlib_InitFunc(OFileCount, fpNone,
-    "Returns number of overlayed files");
+    "Returns number of overlaid files");
 
   gxlib_InitMacro(TwinView,
     "c-Cartesian matrix is provided[true]&;"
@@ -493,9 +505,11 @@ void GXLibMacros::Export(TLibrary& lib) {
     " below the keys; an empty one removes it");
   gxlib_InitMacro(AdjustStyle,
     "a-apply to atoms [true]&;"
-    "b-apply to bonds[true]&;",
+    "b-apply to bonds [true]&;",
     fpAny^(fpNone|fpOne),
-    "Shows/hides atom legend");
+    "Changes the ambient, diffuse, specular, emission or shininess property of "
+    "the atom and bond materials. The second argument is the new value: a "
+    "colour, a percentage or the name of a primitive to copy from");
 
   lib.Register(
     new TMacro<GXLibMacros>(this, &GXLibMacros::macTLS, "TLS",
@@ -512,9 +526,12 @@ void GXLibMacros::Export(TLibrary& lib) {
       "quality-the sphere quality [5]&;"
       "q-quiet&;"
       "type-object type [diff], rmsds&;"
-      "libr-[false] - prints TLS bonds corrections&;"
+      "libr-[false] prints bond lengths corrected for libration&;"
       ,
-      0),
+      0,
+      "Fits T, L and S tensors to the ADPs of at least 4 given, selected or all "
+      "anisotropic atoms, prints them and compares Uobs with Utls. With -v shows "
+      "the difference on the atoms"),
     libReplace
   );
   lib.Register(
@@ -556,7 +573,10 @@ void GXLibMacros::Export(TLibrary& lib) {
     "the intersection point with the other plane&;"
     "s-when two planes selected - draws the shift vector as a line&;",
     fpAny | psFileLoaded,
-    EmptyString()),
+    "With -n and/or -s draws lines for two selected planes: the normal from the "
+    "centroid of the first plane to the second plane, and the shift within the "
+    "second plane. An option value is the name of the line [pipi_n, pipi_s]. "
+    "Without these options the analysis is run"),
     libChain
   );
 
@@ -6903,7 +6923,7 @@ void GXLibMacros::macTwinView(TStrObjList &Cmds, const TParamList &Options,
     const TAsymmUnit &au = app.XFile().GetAsymmUnit();
     m = au.GetCartesianToCell()*m*au.GetCellToCartesian();
   }
-  if (m.Determinant() < 1) {
+  if (m.Determinant() < 0) {
     m *= -1;
   }
   m.Normalise();
@@ -7494,7 +7514,7 @@ void GXLibMacros::macTLS(TStrObjList &Cmds, const TParamList &Options,
       r[4] = (cb - rb).ToString();
     }
     TBasicApp::NewLogEntry() << NewLineSequence() <<
-      btab.CreateTXTList("TLS correcttion for bonds", true, false, ' ');
+      btab.CreateTXTList("TLS correction for bonds", true, false, ' ');
   }
 }
 //.............................................................................
@@ -7587,7 +7607,7 @@ void GXLibMacros::macUdiff(TStrObjList &Cmds, const TParamList &Options,
       u_to.Add(new TEllipsoid(*a.GetEllipsoid()));
     }
     if (u_to.Count() != satoms.Count()) {
-      Error.ProcessingError(__OlxSrcInfo, "Missmatching number of atoms");
+      Error.ProcessingError(__OlxSrcInfo, "Mismatching number of atoms");
       u_to.DeleteItems(false);
       return;
     }
@@ -7754,7 +7774,7 @@ void GXLibMacros::macLpln(TStrObjList &Cmds, const TParamList &Options,
     }
     else {
       p = cc[0] / idx[0];
-      pn = (cc[2] / idx[2] - p).XProdVec((cc[2] / idx[0] + cc[1]) - p);
+      pn = (cc[2] / idx[2] - p).XProdVec((cc[2] / idx[2] + cc[1]) - p);
     }
   }
   else if (idx[2] == 0) {
@@ -7851,7 +7871,7 @@ void GXLibMacros::macPiPi(TStrObjList& Cmds, const TParamList& Options,
 {
   if (Options.Contains('n') || Options.Contains('s')) {
     TGlGroup& glg = app.GetSelection();
-    if (glg.Count() != 2 || !glg[0].Is<TXPlane>() || !glg[0].Is<TXPlane>()) {
+    if (glg.Count() != 2 || !glg[0].Is<TXPlane>() || !glg[1].Is<TXPlane>()) {
       Error.ProcessingError(__OlxSrcInfo, "two planes are expected");
       return;
     }

@@ -99,9 +99,9 @@ void XLibMacros::Export(TLibrary& lib)  {
     "l-list the reflections&;m-merge reflection in current space group",
     fpAny|psFileLoaded,
     "If no arguments provided, prints the statistics on all reflections as "
-    "well as the ones used in the refinement. If an expressions (condition) "
+    "well as the ones used in the refinement. If an expression (condition) "
     "is given in the following form: x[ahbkcl], meaning that x=ah+bk+cl for x"
-    " equals 0, ((ah+bk+cl) mod x) equals 0 for positove x and not equals 0 "
+    " equals 0, ((ah+bk+cl) mod x) equals 0 for positive x and not equals 0 "
     "for negative x; the subsequent expressions are combined using logical "
     "'and' operator. For instance 2[l] expression means: to find all "
     "reflections where l is even, the expression -2[l] means to find all "
@@ -118,37 +118,49 @@ void XLibMacros::Export(TLibrary& lib)  {
     fpNone|fpOne|psFileLoaded,
     "Extended spacegroup determination. Internal use");
 //_____________________________________________________________________________
-  xlib_InitMacro(GraphSR, "b-number of bins", fpNone|fpOne|psFileLoaded,
-    "Prints a scale vs resolution graph for current file (fcf file must exist "
-    "in current folder)");
+  xlib_InitMacro(GraphSR,
+    "b-number of bins [21]; about this many half-overlapping bins are used",
+    fpNone|fpOne|psFileLoaded,
+    "Calculates Sum(Fo)/Sum(Fc) in bins of sin(theta)/lambda, fits a cubic "
+    "polynomial and writes both to a CSV file [graphsr.csv]. Uses the loaded "
+    "FCF, or the FCF/FCO file with the name of the loaded file (LIST 3 or 4)");
   xlib_InitMacro(GraphPD,
-    "r-resolution in degrees [0.5]&;fcf-take structure factors from the FCF "
+    "r-resolution in degrees [0.1]&;fcf-take structure factors from the FCF "
     "file, otherwise calculate from current model&;",
     fpNone|psFileLoaded,
-    "Prints a intensity vs. 2 theta graph");
+    "Prints an intensity vs. 2 theta graph");
   xlib_InitMacro(Wilson,
-    "b-number of bins&;p-uses linear bins for picture, otherwise uses spherical"
-    " bins",
+    "b-number of bins [10], half-overlapping bins are added between them&;"
+    "p-uses bins of equal width in (sin(theta)/lambda)^2, otherwise the bins are"
+    " shells of equal volume in reciprocal space",
     fpNone|fpOne|psFileLoaded,
-    "Prints Wilson plot data");
+    "Wilson plot: estimates the overall B and the scale from the intensities "
+    "and the atoms of the model, prints <|E^2-1|> and the fraction of |E| > 2, "
+    "and writes the points to a .wilson.csv file");
 //_____________________________________________________________________________
   xlib_InitMacro(TestSymm, "e-tolerance limit", fpNone|psFileLoaded,
     "Tests current structure for missing symmetry");
 //_____________________________________________________________________________
   xlib_InitMacro(VATA, EmptyString(), fpAny|psFileLoaded,
-    "Compares current model with the cif file and write the report to provided"
+    "Compares current model with the cif file and writes the report to provided"
     " file (appending)");
   xlib_InitMacro(Clean,
-    "npd-promotes at maximum given number of atoms a call [0]&;"
+    "npd-maximum number of NPD (or Uiso <= 0.005) atoms to promote to the next "
+    "heavier type in one call [no limit]; 0 or no value disables this&;"
     "f-does not run 'fuse' after the completion&;"
-    "aq-disables analysis of the Q-peaks based on thresholds&;"
-    "at-disables lonely atom types assignment to O and Cl&;"
-    "d-before 'blown up' atoms, a possibility to demote will be checked&;"
+    "aq-given with a value, skips the analysis of the Q-peaks; the value [0.2] is "
+    "added to the bonding radius to find atoms which are too close&;"
+    "at-disables type assignment: remaining Q-peaks to C and single atoms to O, "
+    "Mg, Cl, K, Ca, Br or I&;"
+    "d-keeps atoms with a too large U if they could be demoted to a lighter "
+    "type&;"
     "cs-[true] skips peaks close to real atoms - within 1A for Z < 15 and "
     "within 1.3A for Z >= 15 from analysis&;"
     ,
     fpNone,
-    "Tidies up current model");
+    "Tidies up the current model after a structure solution: removes weak "
+    "Q-peaks, atoms which are too close to others and atoms with a too large U, "
+    "turns the remaining Q-peaks into C and promotes atoms with a too small U");
 //_____________________________________________________________________________
   xlib_InitMacro(AtomInfo, EmptyString(), fpAny|psFileLoaded,
 "Searches information for given atoms in the database");
@@ -188,7 +200,7 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitMacro(EXYZ,
     "eadp-does not set the equivalent ADP constraint for the shared site&;"
     "p-starting part to assign&;"
-    "a-just add, do not link ocupancies or set parts when more that 1 atom is given"
+    "a-just add, do not link occupancies or set parts when more than 1 atom is given"
     ,
     fpAny|psCheckFileTypeIns,
     "Adds a new element to the given/selected site. Takes one selected atom "
@@ -227,7 +239,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "i-a custom CIF with items to extract, like 'Basedir()/etc/CIF/extract.cif'"
     "; by default [metacif] the 'Basedir()/etc/CIF/customisation.xld'#"
     "cif_customisation#export_metacif item is used as the extract template&;"
-    "-force-force to overwrite existing files [false]",
+    "force-force to overwrite existing files [false]",
     fpNone|fpOne|fpTwo|psFileLoaded,
     "Extract a list of items from one cif to another. If no argument is given "
     "the command creates, if does not exist, 'StrDir()/FileName().metacif' "
@@ -251,7 +263,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     );
 //_____________________________________________________________________________
   xlib_InitMacro(VoidE, EmptyString(), fpNone|psFileLoaded,
-    "calculates number of electrons in the voids area");
+    "calculates the number of electrons in the voids area");
 //_____________________________________________________________________________
   xlib_InitMacro(ChangeSG,
     "c-apply cell change according to the centering change (experimental!)&;"
@@ -273,7 +285,7 @@ void XLibMacros::Export(TLibrary& lib)  {
       "distance < rD+rA+delta",
     fpNone|fpOne|fpTwo|psFileLoaded,
     "Adds HTAB instructions to the ins file, maximum bond length [2.9] and "
-    "minimal angle [150] might be provided. If the default length is changed"
+    "minimum angle [150] might be provided. If the default length is changed"
     " 'fuse' may be required to show the newly available bonds");
 //_____________________________________________________________________________
   xlib_InitMacro(HAdd,
@@ -303,7 +315,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "force-forces rewriting SFAC for existing items[false]&;"
     "source-use cctbx's Sasaki or Henke tables as source",
     fpNone|fpOne|psFileLoaded,
-    "Generates anisotropic dispertion parameters for current radiation "
+    "Generates anisotropic dispersion parameters for current radiation "
     "wavelength");
 //_____________________________________________________________________________
   xlib_InitMacro(AddIns,
@@ -311,7 +323,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     (fpAny^fpNone)|psCheckFileTypeIns,
     "Adds an instruction to the INS file");
   xlib_InitMacro(DelIns, EmptyString(), fpAny^fpNone|psCheckFileTypeIns,
-    "A number or the name (will remove all accurances) can be provided");
+    "A number or the name (will remove all occurrences) can be provided");
   xlib_InitMacro(LstIns, EmptyString(), fpNone|psCheckFileTypeIns,
     "Lists all instructions of currently loaded Ins file");
   xlib_InitMacro(FixHL, EmptyString(), fpNone|psFileLoaded,
@@ -323,7 +335,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     (fpAny^fpNone)|psCheckFileTypeIns,
     "Fixes specified parameters of atoms: XYZ, Uiso/ADP, Occu, Disp. Special "
     "parameter 'H' changes refined AFIX to fixed (like 137/134->33). 'HUiso' "
-    "restores dependenci if H atoms Uiso on the pivot atom.");
+    "restores the dependency if H atoms Uiso on the pivot atom.");
   xlib_InitMacro(Free, 
     "cs-leaves selection unchanged",
     (fpAny^fpNone)|psFileLoaded,
@@ -334,7 +346,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "selection or all atoms become isotropic");
   xlib_InitMacro(Anis,
     "h-adds hydrogen atoms&;"
-    "a-also adds anharmonic part",
+    "a-also adds anharmonic part of the given order, 3 or 4",
     (fpAny) | psFileLoaded,
     "Makes provided atoms anisotropic if no arguments provided current "
     "selection or all atoms are considered");
@@ -393,7 +405,7 @@ void XLibMacros::Export(TLibrary& lib)  {
   "\n\tn - number after the atom symbol"
   "\n\tx - atom moiety size"
   "\n\tf - when a list of atoms provided the atoms will be ordered after the "
-  "first given name - otherwise at the position of the firstly found atom in "
+  "first given name - otherwise at the position of the first found atom in "
   "current list"
   "\n\tw - rather than ordering atoms by given sequence this will swap their "
   "positions"
@@ -402,13 +414,13 @@ void XLibMacros::Export(TLibrary& lib)  {
   "\n\ts - size"
   "\n\th - by heaviest atom"
   "\n\tm - molecular mass"
-  "\nUsage: sort [+atom_sort_type] or [Atoms] [moiety [+moety sort type] "
+  "\nUsage: sort [+atom_sort_type] or [Atoms] [moiety [+moiety sort type] "
   "[moiety atoms]]. If just 'moiety' is provided - the atoms will be split "
   "into the moieties without sorting."
   "\nExample: sort +ml F2 F1 moiety +s - will sort atoms by atomic mass and "
   "label, put F1 after F2 and form moieties sorted by size. Note that when "
   "sorting atoms, any subsequent sort type operates inside the groups created "
-  "by the preceeding sort types."
+  "by the preceding sort types."
  );
   xlib_InitMacro(SGInfo,
     "c-include lattice centering matrices&;"
@@ -427,7 +439,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "Inverts whole structure or provided fragments of the structure");
   xlib_InitMacro(Push, EmptyString(),
     (fpOne|fpThree)|psFileLoaded,
-    "Shifts the sctructure (or provided fragments) by the provided "
+    "Shifts the structure (or provided fragments) by the provided "
     "translation (ccrd(...) can be passed as is)");
   xlib_InitMacro(Transform, EmptyString(), fpAny|psFileLoaded,
     "Transforms the structure or provided fragments according to the given "
@@ -437,7 +449,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     " If '0' is provided as argument, the asymmetric unit content is arranged "
     "as close to (0,0,0), while being inside the unit cell as possible");
   xlib_InitMacro(FitCHN, EmptyString(), (fpAny^(fpNone|fpOne)),
-    "Fits CHN analysis for given formula and observed data given a lits of "
+    "Fits CHN analysis for given formula and observed data given a list of "
     "possible solvents. A mixture of up to 3 solvents only considered, however"
     " any number of observed elements can be provided. Example: FitCHN "
     "C12H22O11 C:40.1 H:6 N:0 H2O CCl3H");
@@ -466,7 +478,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     ,
     fpAny|psFileLoaded,
     "Resets current structure for the solution with ShelX");
-  xlib_InitMacro(Degen, "cs-clear selection", fpAny|psFileLoaded,
+  xlib_InitMacro(Degen, "cs-do not clear the selection", fpAny|psFileLoaded,
     "Prints how many symmetry operators put given atom to the same site");
   xlib_InitMacroA(Close, @Close, EmptyString(), fpNone|psFileLoaded,
     "Closes currently loaded file");
@@ -474,18 +486,18 @@ void XLibMacros::Export(TLibrary& lib)  {
     "&;r-ring content [C6,NC5]",
     fpNone|fpTwo|psFileLoaded,
     "Analysis of the pi-pi interactions. The procedure searches"
-    " for flat reqular C6 or NC5 rings and prints information for the ones "
+    " for flat regular C6 or NC5 rings and prints information for the ones "
     "where the centroid-centroid distance is smaller than [4] A and the shift "
     "is smaller than [3] A. These two parameters can be customised.");
   xlib_InitMacro(PiSig, "g-generates using found symmetry operations"
     "&;r-ring content [C6,NC5]",
     fpNone | fpTwo | psFileLoaded,
     "Analysis of the pi-sigma interactions (experimental). The procedure searches"
-    " for flat reqular 4 and 6 membored rings. Then it searches for atoms within "
+    " for flat regular 4 and 6 membered rings. Then it searches for atoms within "
     "[4] A from the ring centre and with less than [25] angle between the plane "
     "normal and the (plane center-atom) vectors.");
   xlib_InitMacro(MolInfo,
-    "g-generation of the triangluation [5]&;"
+    "g-generation of the triangulation [5]&;"
     "s-source ([o]ctahedron, (t)etrahedron) &;"
     "o-use occupancy of the atoms in the integration",
     fpAny|psFileLoaded,
@@ -499,16 +511,17 @@ void XLibMacros::Export(TLibrary& lib)  {
     "m-merger [shelx], standard, unit&;"
     "z-zero negative intensity",
     fpAny|psFileLoaded,
-    "Merges current HKL file (ehco HKLSrc()) to given file name. "
+    "Merges current HKL file (echo HKLSrc()) to given file name. "
     "Warning: if no arguments provided, the current file is overwritten");
   xlib_InitMacro(HklAppend, "h&;k&;l&;c", fpAny,
     "moves reflection back into the refinement list. See excludeHkl for more "
     "details");
   xlib_InitMacro(HklExclude,
-    "h-semicolon separated list of Indices&;k&;l&;c-true/false to use provided"
-    " Indices in any reflection. The default is in any one reflection",
+    "h-semicolon separated list of indices&;k&;l&;c-true/false - if true "
+    "a reflection must match all given lists h, k and l, otherwise any of them "
+    "[true]",
     fpAny,
-    "Excludes reflections with give Indices from the hkl file -h=1;2 : all "
+    "Excludes reflections with given indices from the hkl file -h=1;2 : all "
     "reflections where h=1 or 2");
   xlib_InitMacro(HklImport,
     "batch-for separator formatted file specifies that there is a batch "
@@ -525,7 +538,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     (fpTwo),
     "Split an HKL file according to the Fc^2/esd or the value of |Fc^2-Fo^2|/esd"
     ". The threshold value is the first argument. If it ends with '%' - the "
-    "pecentage of the merged reflections is taken into the account. The second"
+    "percentage of the merged reflections is taken into the account. The second"
     " argument is the splitting criterion - 'i'  for intensity or 'a' for the "
     "agreeability. Unless -b option is provided, the 'agreeable' reflections "
     "end up in the *_a.hkl file,  'disagreeable' - in the *_d.hkl file; weaker"
@@ -552,10 +565,10 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitMacro(Fvar, EmptyString(), fpAny|psCheckFileTypeIns,
     "Assigns/release occupancy for given atoms. Examples:"
     "\n-'fvar' if nothing is selected will print current values of the "
-    "variables. For a selection of even number atoms, will create a new "
+    "variables. For a selection of an even number of atoms, will create a new "
     "variable and link occupancies of the first half of the selection to "
     "occupancy the other half of the selection. "
-    "\n-'fvar 0' - makes occupancy of provided atoms refineable"
+    "\n-'fvar 0' - makes occupancy of provided atoms refinable"
     "\n-'fvar 1' - fixes occupancy of provided atoms at current value"
     "\n-'fvar 1 1' - fixes occupancy of provided atoms at chemical occupancy "
     "of 1"
@@ -568,9 +581,9 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitMacro(Sump,
     EmptyString(),
     (fpAny^fpNone)|psCheckFileTypeIns,
-    "Adds a linear equaltion into the refinement");
+    "Adds a linear equation into the refinement");
   xlib_InitMacro(Part,
-    "p-number of parts&;lo-link ocupancy of given atoms through FVAR's&;"
+    "p-number of parts&;lo-link occupancy of given atoms through FVAR's&;"
     "c-creates a copy of all grown atoms to which applied in the asymmetric unit and "
     "automatically links occupancies with the original atoms&;"
     ,
@@ -579,7 +592,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "occupancy of given atoms through FVAR and/or SUMP in cases when -p > 2");
   xlib_InitMacro(Spec, EmptyString(),
     fpAny | psFileLoaded,
-    "Sets SPEC (special position eforcing) command for given atoms with default"
+    "Sets SPEC (special position enforcing) command for given atoms with default"
     " deviation from the special position 0.2 A");
   xlib_InitMacro(Afix,
     "n-to accept N atoms in the rings for afix 66&;"
@@ -605,12 +618,12 @@ void XLibMacros::Export(TLibrary& lib)  {
     "cs-do not clear selection&;"
     "tls-restrain bonds to values from TLS",
     fpAny,
-    "Restrains distancesto the given value");
+    "Restrains distances to the given value");
   xlib_InitMacro(Tria,
     "i-[false] places implicit restraint&;"
     "cs-do not clear selection",
     fpAny,
-    "Adds a distance restraint for bonds and 'angle' restraint for the angle."
+    "Adds a distance restraint for bonds and 'angle' restraint for the angle. "
     "Takes bond pairs or atom triplets.");
   xlib_InitMacro(Dang,
     "i-[false] places implicit restraint&;"
@@ -618,7 +631,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     fpAny|psCheckFileTypeIns,
     "Adds a ShelX compatible angle restraint");
   xlib_InitMacro(Sadi,
-    "i-[false] makes an implicit restaraint&;"
+    "i-[false] makes an implicit restraint&;"
     "r-[true] when two atoms selected creates a rotor restraint, can be false"
     " when -i is used&;"
     "c-similar bonds from the first atom to the rest&;"
@@ -660,12 +673,12 @@ void XLibMacros::Export(TLibrary& lib)  {
     "i-[false] places implicit restraint&;"
     "cs-do not clear selection",
     fpAny|psCheckFileTypeIns,
-    "Forses Uij of provided atoms to behave in isotropic manner. If no atoms "
+    "Forces Uij of provided atoms to behave in isotropic manner. If no atoms "
     "provided, all non-H atoms considered");
   xlib_InitMacro(Delta,
     EmptyString(),
     fpNone|fpOne,
-    "Prints/sets current delta fir the covalent bonds");
+    "Prints/sets current delta for the covalent bonds");
   xlib_InitMacro(DeltaI,
     EmptyString(),
     fpNone|fpOne,
@@ -702,7 +715,6 @@ void XLibMacros::Export(TLibrary& lib)  {
     "p-extra part to use (along with 0) in the case of disorder and -all&;"
     "export-generates list of SADI for current SAME list&;"
     "fix-expands smaller of the overlapping reference SAME into SADI"
-    "fix-expands smaller of the overlapping reference SAME into SADI"
     ,
     fpAny|psFileLoaded,
     "Creates SAME instruction for two fragments (two selected atoms or two "
@@ -716,7 +728,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     "(or selection)");
   xlib_InitMacro(RESI,
     "a-alias&;"
-    "c-chain id (could be a part of reidue name with *:chain_id&;"
+    "c-chain id (could be a part of residue name with *:chain_id)&;"
     "all-searches selected subfragment and creates residues&;"
     "p-extra parts to use along with -all&;"
     "n-make N residues out of the selection"
@@ -743,10 +755,11 @@ void XLibMacros::Export(TLibrary& lib)  {
     "\nUsage: conn bonding_radius [selection/atom(s)/$type] - note the radius"
     " should have floating point");
   xlib_InitMacro(Tolman,
-    "mpd-M to P distance [2.28]&;"
-    "chd-C to H distance [0.96]",
+    "mpd-M to P distance in A used for the calculation [2.28]&;"
+    "chd-C to H distance in A used for the calculation [0.96]",
     fpNone|fpFive|psFileLoaded,
-    "Calculates Tolman angle for the structure");
+    "Calculates the Tolman cone angle for every P atom with three substituents, "
+    "with or without one metal atom attached. H atoms are needed");
   xlib_InitMacro(Split,
     "r-EADP,ISOR,SIMU,DELU,SAME to be placed for the split atoms&;"
     "p1-part to assign to the first component [1]&;"
@@ -778,28 +791,29 @@ void XLibMacros::Export(TLibrary& lib)  {
     "symmetric. The printed R1 is calculated for ADPs in the L axes and is:\n"
     "R1=sum(i=1..3,j=i..3)(|Uobs_ij-Utls_ij|)/sum(i=1..3, j=i..3)(|Uobs_ij|)"
     "\nR2' is invariant under the rotation and is calculated as\n"
-    "R2'=sum(i=1..3,j=1..3)((Uobs_ij-Utls_ij)^2)/sum(i=1..3,j=1..3)(Uobs_ij^2)"
+    "R2'=sqrt(sum(i=1..3,j=1..3)((Uobs_ij-Utls_ij)^2)/"
+    "sum(i=1..3,j=1..3)(Uobs_ij^2))"
     );
   xlib_InitMacro(RSA,
     "c-copy to clipboard&;"
     "d-print debug info [digraph], full&;"
     "m-mode [3], 1 - CIP/full, 2 - digraph, 3 - CIP checked with digraph",
     fpAny|psFileLoaded,
-    "Identifies chiral centres and prints R/S their stereo configuration");
+    "Identifies chiral centres and prints their R/S stereo configuration");
   xlib_InitMacro(CONF,
-    "a-finds angles which made up of all given/selected atoms [true]",
+    "a-finds angles which are made up of all given/selected atoms [false]",
     fpAny|psFileLoaded,
     "Adds dihedral angle calculation instructions to create corresponding "
     "tables in the CIF");
   xlib_InitMacro(D2CG,
     "c-copies the values to the Clipboard",
     fpAny | psFileLoaded,
-    "Calculates distacne from first atom to the unit weight-centroid formed by"
-    " the rest. If the variance-covariance matrix existsm also calculates the "
+    "Calculates distance from first atom to the unit weight-centroid formed by"
+    " the rest. If the variance-covariance matrix exists, also calculates the "
     "esd.");
   xlib_InitMacro(TestR,
     "s-update the scale&;"
-    "t-tolerance [0.01A]",
+    "t-tolerance for overlapping reflections [0.25]",
     fpAny | psFileLoaded,
     "Test for twinning.");
   xlib_InitMacro(HKLF5,
@@ -807,7 +821,7 @@ void XLibMacros::Export(TLibrary& lib)  {
     fpAny | psFileLoaded,
     "HKLF5 utils.");
   xlib_InitMacro(TestHKLF,
-    "e-do not report an errors",
+    "e-do not report errors",
     fpTwo,
     "HKLF testing utils.");
   xlib_InitMacro(CalcVars,
@@ -840,8 +854,8 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitMacro(Lowdin,
     EmptyString(),
     fpSix|fpOne|fpNone,
-    "Calculates orthogonalised unit cell axis lengths using Lowdin method."
-    "Does the calculation for the curretly loaded file, 6 cell parameters or"
+    "Calculates orthogonalised unit cell axis lengths using Lowdin method. "
+    "Does the calculation for the currently loaded file, 6 cell parameters or "
     "for a file that has space-separated lines starting with Id followed by"
     " the 6 cell parameters");
   xlib_InitMacro(Adopt,
@@ -856,7 +870,7 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitMacro(Wigl,
     EmptyString(),
     fpNone | fpOne | fpTwo | psFileLoaded,
-    "'Shakes' the structure as desribed in ShelXl manual");
+    "'Shakes' the structure as described in ShelXl manual");
   xlib_InitMacro(Copy,
     "d-locate file format by content rather than extension",
     fpTwo,
@@ -881,11 +895,11 @@ void XLibMacros::Export(TLibrary& lib)  {
   xlib_InitFunc(FilePath, fpNone|fpOne,
     "Returns file path. If no arguments provided - of currently loaded file");
   xlib_InitFunc(FileFull, fpNone|fpOne,
-    "Returns full path of currently loaded or overlayed file");
+    "Returns full path of currently loaded or overlaid file");
   xlib_InitFunc(FileDrive, fpNone|fpOne,
     "Returns file drive. If no arguments provided - of currently loaded file");
   xlib_InitFunc(Title, fpNone|fpOne,
-    "If the file is loaded, returns it's title else if a parameter passed, it "
+    "If the file is loaded, returns its title else if a parameter passed, it "
     "is returned");
   xlib_InitFunc(IsFileLoaded, fpNone, "Returns true/false");
   xlib_InitFunc(IsFileType, fpOne,
@@ -900,25 +914,27 @@ void XLibMacros::Export(TLibrary& lib)  {
     "(3+1)D data, empty otherwise");
 //_____________________________________________________________________________
   xlib_InitFunc(LSM, fpNone|fpOne|psCheckFileTypeIns,
-    "Return/sets current refinement method, L.S. or CGLS currently. The method"
+    "Returns/sets current refinement method, L.S. or CGLS currently. The method"
     " can also be set using LS macro");
   xlib_InitFunc(SSM, fpNone|fpOne,
-    "Return current structure solution method, TREF or PATT currently. If "
+    "Returns current structure solution method, TREF or PATT currently. If "
     "current method is unknown and an argument is provided, that argument is"
     " returned");
   xlib_InitFunc(Ins, fpOne|psCheckFileTypeIns,
     "Returns instruction value (all data after the instruction). In case the "
-    "instruction does not exist it return 'n/a' string");
+    "instruction does not exist it returns 'n/a' string");
   xlib_InitFunc(SG, fpNone|fpOne|psFileLoaded,
     "Returns space group of currently loaded file. Also takes a string "
     "template, where %# is replaced with SG number, %n - short name, %N - full"
     " name, %h - html representation of the short name, %H - same as %h for "
-    "full name, %s - syngony, %HS -Hall symbol");
+    "full name, %s - crystal system, %HS -Hall symbol");
   xlib_InitFunc(SGS, fpNone|fpOne|psFileLoaded, "Returns current space settings");
 //_____________________________________________________________________________
   xlib_InitFunc(ATA, fpAny|psFileLoaded,
-    "Test current structure against database. (Atom Type Assignment). Returns "
-    "true if any atom type changed");
+    "Tests the current structure against the database (Atom Type Assignment). "
+    "Returns true/false;percentage - if any atom type has changed and the "
+    "percentage of confident atom types. The first argument may be 1 - to use "
+    "only the elements of the formula, or -1 - to change nothing");
 //_____________________________________________________________________________
   xlib_InitFunc(FATA, fpAny|psFileLoaded,
     "Calculates the diff Fourier map and integrates it to find artifacts "
@@ -926,16 +942,17 @@ void XLibMacros::Export(TLibrary& lib)  {
     " changed");
 //_____________________________________________________________________________
   xlib_InitFunc(VSS, fpOne|psFileLoaded,
-    "Validate Structure or Solution. Takes a boolean value. If value is true, "
-    "the number of tested atoms is limited by the 18A rule. Returns proportion"
-    " of known atom types to the all atoms number.");
+    "Validate Structure or Solution. Takes a boolean value. If the value is "
+    "true, the number of tested atoms is limited by the 18 A^3 rule. Returns "
+    "the percentage of atoms with a known environment");
 //_____________________________________________________________________________
   xlib_InitFunc(RemoveSE, fpOne|psFileLoaded,
-    "Returns a new space group name without provided element");
+    "Returns the name of the space group without the given symmetry element. "
+    "Only -1 is supported");
 //_____________________________________________________________________________
   xlib_InitFunc(Run, fpOne,
-    "Same as the macro, executes provided commands (separated by >>) returns "
-    "true if succeded");
+    "Same as the macro: executes the given commands, separated by >>. Returns "
+    "an empty string");
 //_____________________________________________________________________________
   xlib_InitFunc(Lst, fpOne|psCheckFileTypeIns,
     "returns a value from the Lst file");
@@ -957,13 +974,11 @@ void XLibMacros::Export(TLibrary& lib)  {
   );
   xlib_InitFunc(Cif, fpOne| fpTwo |psCheckFileTypeCif,
     "Returns instruction value (all data after the instruction). In case the "
-    "instruction does not exist it return 'n/a' string.");
+    "instruction does not exist it returns 'n/a' string.");
   xlib_InitFunc(P4p, fpOne|psCheckFileTypeP4P,
-    "Returns instruction value (all data after the instruction). In case the "
-    "instruction does not exist it return 'n/a' string");
+    "Not implemented, returns nothing");
   xlib_InitFunc(Crs, fpOne|psCheckFileTypeCRS,
-    "Returns instruction value (all data after the instruction). In case the "
-    "instruction does not exist it return 'n/a' string");
+    "Returns the space group of the loaded CRS file for 'sg', otherwise 'n/a'");
   xlib_InitFunc(VVol, fpNone|fpOne|psFileLoaded,
     "A simplistic procedure to calculate molecular volume - only pairwise "
     "overlapping of atoms is considered");
@@ -973,16 +988,17 @@ void XLibMacros::Export(TLibrary& lib)  {
     "Returns result of the last call to the space group determination "
     "procedure");
   xlib_InitFunc(HKLF, fpAny | psFileLoaded,
-    "If no arguments given - returns current HKLF value, otherwise if the given"
-    " value 0 - sets HKLF to 4 else - sets HKLF to 5 and adds the given number "
-    "of BASF parameters");
+    "Returns the current HKLF value if no arguments are given. 0 sets HKLF 4; "
+    "a whole number N sets HKLF 5 with N components (N-1 equal BASF values); "
+    "other numbers set HKLF 5 and are used as BASF values. 'remove' [file] "
+    "saves the reflections with the HKLF matrix applied and resets the matrix");
   xlib_InitFunc(StrDir, fpNone | psFileLoaded,
     "Returns location of the folder, where Olex2 stores structure related "
     "data");
   xlib_InitFunc(HAddCount, fpNone | psFileLoaded,
     "Calculates the number of H atoms HAdd will add");
   xlib_InitFunc(SetOlex2RefinementListener, fpOne,
-    "Sets/unsets the olex2.refine listener if possible. Returs empty string if successfull.");
+    "Sets/unsets the olex2.refine listener if possible. Returns empty string if successful.");
   xlib_InitFunc(SetOlex2RefinementInterrupt, fpNone | fpOne,
     "Sets the internal Olex2 refinement listener variable to true (or the bool"
     " value given)");
@@ -2331,7 +2347,7 @@ void XLibMacros::macHImp(TStrObjList& Cmds, const TParamList& Options,
     decrease = false;
   if (!Cmds[0].IsNumber()) {
     Error.ProcessingError(__OlxSrcInfo,
-      "first arument should be a number or +/- number");
+      "first argument should be a number or +/- number");
     return;
   }
   double val = Cmds[0].ToDouble();
@@ -3172,7 +3188,7 @@ void XLibMacros::ChangeCell(const mat3d& tm, const TSpaceGroup& new_sg,
   const olxstr& resHKL_FN)
 {
   TXApp& xapp = TXApp::GetInstance();
-  TBasicApp::NewLogEntry() << "Cell choice trasformation matrix:" <<
+  TBasicApp::NewLogEntry() << "Cell choice transformation matrix:" <<
     NewLineSequence() << tm[0].ToString() << NewLineSequence() <<
     tm[1].ToString() << NewLineSequence() <<
     tm[2].ToString();
@@ -5655,7 +5671,7 @@ void XLibMacros::macCifMerge(TStrObjList &Cmds, const TParamList &Options,
       TDataFile df;
       if (!df.LoadFromXLFile(CifCustomisationFN)) {
         Error.ProcessingError(__OlxSrcInfo,
-          "falied to load CIF customisation file");
+          "failed to load CIF customisation file");
         return;
       }
       df.Include(0);
@@ -6255,7 +6271,7 @@ void XLibMacros::macCifExtract(TStrObjList &Cmds, const TParamList &Options,
     if (items_file.IsEmpty() || !TEFile::Exists(items_file)) {
       items_file = xapp.GetCifTemplatesDir() + "extract.cif";
       if (!TEFile::Exists(items_file)) {
-        E.ProcessingError(__OlxSrcInfo, "dictionary file does not exists");
+        E.ProcessingError(__OlxSrcInfo, "dictionary file does not exist");
         return;
       }
     }
@@ -7306,7 +7322,7 @@ void XLibMacros::macCalcCHN(TStrObjList &Cmds, const TParamList &Options,
   TXApp& xapp = TXApp::GetInstance();
   if( !xapp.XFile().HasLastLoader() && Cmds.IsEmpty() )  {
     Error.ProcessingError(__OlxSrcInfo,
-      "Nor file is loaded neither formula is provided");
+      "Neither a file is loaded nor a formula is provided");
     return;
   }
   TCHNExp chn;
@@ -7342,7 +7358,7 @@ void XLibMacros::macCalcMass(TStrObjList& Cmds, const TParamList& Options,
   TXApp& xapp = TXApp::GetInstance();
   if (!xapp.XFile().HasLastLoader() && Cmds.IsEmpty()) {
     Error.ProcessingError(__OlxSrcInfo,
-      "Nor file is loaded neither formula is provided");
+      "Neither a file is loaded nor a formula is provided");
     return;
   }
   TIPattern ip;
@@ -7887,8 +7903,7 @@ void XLibMacros::macPiPi(TStrObjList& Cmds, const TParamList& Options, TMacroDat
   for (size_t i = 0; i < rings.Count(); i++) {
     const double rms = TSPlane::CalcRMSD(rings[i]);
     if (rms > 0.05 || !TNetwork::IsRingRegular(rings[i])) {
-      olxstr rc = "Plane #";
-      rc << ++plance_cnt << NewLineSequence();
+      olxstr rc = "Skipping, not flat or not regular: ";
       for (size_t j = 0; j < rings[i].Count(); j++) {
         rc << rings[i][j]->GetGuiLabel();
         if (j < 5) {
@@ -8355,7 +8370,7 @@ void XLibMacros::macHklMerge(TStrObjList &Cmds, const TParamList &Options,
     tab[0][1] << ms.GetReadReflections();
   tab[1][0] << "Unique reflections";
     tab[1][1] << ms.UniqueReflections;
-  tab[2][0] << "Inconsistent equaivalents";
+  tab[2][0] << "Inconsistent equivalents";
     tab[2][1] << ms.InconsistentEquivalents;
   tab[3][0] << "Systematic absences removed";
     tab[3][1] << ms.SystematicAbsencesRemoved;
@@ -11131,7 +11146,7 @@ void XLibMacros::macConstrain(TStrObjList &Cmds,
       s_catoms.AddUnique(&atoms[i]->CAtom());
     }
     TExyzGroup* e_g = 0;
-    for (size_t i = 0; i < rm.rEADP.Count(); i++) {
+    for (size_t i = 0; i < rm.ExyzGroups.Count(); i++) {
       TExyzGroup& sr = rm.ExyzGroups[i];
       for (size_t j = 0; j < sr.Count(); j++) {
         if (s_catoms.IndexOf(&sr[j]) != InvalidIndex) {
@@ -11327,7 +11342,7 @@ void XLibMacros::macTolman(TStrObjList &Cmds, const TParamList &Options,
   TBasicApp::NewLogEntry() << "Calculating Tolman cone angle: "
     "http://en.wikipedia.org/wiki/Tolman_cone_angle, Transition Met. Chem., 20, 533-539 (1995)";
   TBasicApp::NewLogEntry() << "Metal to P distance is: " << olxstr::FormatFloat(3, mpd);
-  TBasicApp::NewLogEntry() << "C-H disance is: " << olxstr::FormatFloat(3, chd);
+  TBasicApp::NewLogEntry() << "C-H distance is: " << olxstr::FormatFloat(3, chd);
 }
 
 template <class list_t, typename accessor_t>
@@ -12211,7 +12226,7 @@ void XLibMacros::funVVol(const TStrObjList& Params, TMacroData &E) {
   E.SetRetVal(olxstr::FormatFloat(2, vi.total-vi.overlapping));
   TBasicApp::NewLogEntry(logWarning) << "Please note that this is a highly "
     "approximate procedure. Volume of current fragment is calculated using a "
-    "maximum two overlaping spheres, to calculate packing Indices, use "
+    "maximum of two overlapping spheres, to calculate packing Indices, use "
     "calcvoid or MolInfo instead";
   TBasicApp::NewLogEntry() << "Molecular volume (A): " <<
     olxstr::FormatFloat(2, vi.total-vi.overlapping);
@@ -13033,7 +13048,7 @@ void XLibMacros::macTestHKLF(TStrObjList& Cmds, const TParamList& Options,
   TBasicApp::NewLogEntry() << "Fingerprint 2: " << hkl_util::fingerprint2str(fp2, false);
 
   if (f1.RefCount() != f2.RefCount()) {
-    E.ProcessingError(__OlxSrcInfo, "missmatching reflection count");
+    E.ProcessingError(__OlxSrcInfo, "mismatching reflection count");
     return;
   }
   macTestHKLF_sorter cmp;
@@ -13282,7 +13297,7 @@ void XLibMacros::macCopy(TStrObjList& Cmds, const TParamList& Options,
     ifl = xf->FindFormat(TEFile::ExtractFileExt(Cmds[0]));
   }
   if (ifl == 0) {
-    E.ProcessingError(__OlxSrcInfo, "Unknown inout file format");
+    E.ProcessingError(__OlxSrcInfo, "Unknown input file format");
     return;
   }
   if (lines.IsEmpty()) {

@@ -872,7 +872,7 @@ void THtmlManager::funCall(const TStrObjList &Params, TMacroData &E) {
 void THtmlManager::macLstObj(TStrObjList &Cmds, const TParamList &Options,
   TMacroData &E)
 {
-  THtml* html = Cmds.Count() == 0 ? main : FindHtml(Cmds[1]);
+  THtml* html = Cmds.Count() == 0 ? main : FindHtml(Cmds[0]);
   const olxstr &hn = Cmds.Count() == 0 ? EmptyString() : Cmds[0];
   if (html == 0) {
     E.ProcessingError(__OlxSrcInfo,
@@ -1071,7 +1071,7 @@ void THtmlManager::funLoadData(const TStrObjList &Params, TMacroData &E) {
   }
   if (!html->ObjectsState.LoadFromFile(fn)) {
     E.ProcessingError(__OlxSrcInfo,
-      "error occured while loading data from filr");
+      "error occurred while loading data from file");
     return;
   }
 }
@@ -1387,8 +1387,8 @@ TLibrary *THtmlManager::ExportLibrary(const olxstr &name) {
   );
   InitMacroD(Library, THtmlManager, Tooltips, EmptyString(),
     fpNone|fpOne|fpTwo,
-    "Enables or disables tooltip for HTML. If no arguments is given the state "
-    "of tooltops for the main HTML is inverted. If a single boolean argument "
+    "Enables or disables tooltip for HTML. If no arguments are given the state "
+    "of tooltips for the main HTML is inverted. If a single boolean argument "
     "is given - the state of the tooltips is set to the given value, if the "
     "argument is not a boolean the state of the tooltips for HTML windows with"
     " given name is inverted. If two arguments are given - the first should be"
@@ -1402,7 +1402,7 @@ TLibrary *THtmlManager::ExportLibrary(const olxstr &name) {
     "Sets borders between HTML content and window edges");
   InitMacroD(Library, THtmlManager, DefineControl,
     "v-value&;"
-    "i-tems&;"
+    "i-items&;"
     "c-checked/down&;"
     "bg-background color&;"
     "fg-foreground color&;"
@@ -1422,7 +1422,7 @@ TLibrary *THtmlManager::ExportLibrary(const olxstr &name) {
     "Updates given window");
   this_InitFuncD(GetValue, fpOne | fpTwo,
     "Returns value of specified object. When the value is empty and two params"
-    " are provided - the second parameters is returned instead");
+    " are provided - the second parameter is returned instead");
   this_InitFuncD(GetData, fpOne,
     "Returns data associated with specified object");
   this_InitFuncD(GetState, fpOne|fpTwo,
@@ -1452,7 +1452,7 @@ TLibrary *THtmlManager::ExportLibrary(const olxstr &name) {
   this_InitFuncD(SaveData, fpOne | fpTwo,
     "Saves state, data, label and value of all objects to a file");
   this_InitFuncD(LoadData, fpOne|fpTwo,
-    "Loads previously saved data of html objects form a file");
+    "Loads previously saved data of html objects from a file");
   this_InitFuncD(SetFG, fpTwo,
     "Sets foreground of specified object");
   this_InitFuncD(SetBG, fpTwo,
@@ -1467,7 +1467,7 @@ TLibrary *THtmlManager::ExportLibrary(const olxstr &name) {
     "should be False)");
   this_InitFuncD(GetItemState, fpOne,
     "Returns item state of the given switch");
-  this_InitFuncD(IsItem, fpOne, "Returns true if specified switch exists");
+  this_InitFuncD(IsItem, fpOne|fpTwo, "Returns true if specified switch exists");
   this_InitFuncD(IsPopup, fpOne,
     "Returns true if specified popup window exists and visible");
   this_InitFuncD(IsEnabled, fpOne,

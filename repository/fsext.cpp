@@ -579,7 +579,7 @@ static PyMethodDef OLEXFS_Methods[] = {
   "operation succeeded" },
   { "ReadFile", fsext_pyReadFile, METH_VARARGS,
   "reads previously created file and returns the content of the file or None, "
-  "if error has occured" },
+  "if error has occurred" },
   { "Clear", fsext_pyClear, METH_VARARGS,
   "clears content of the VFS. Mask can be given to remove items with "
   "particular persistence level" },

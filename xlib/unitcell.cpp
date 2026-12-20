@@ -1310,7 +1310,7 @@ TLibrary* TUnitCell::ExportLibrary(const olxstr& name)  {
   lib->Register(
     new TFunction<TUnitCell>(thip, &TUnitCell::LibClosest, "Closest",
       fpThree,
-      "Returns the name and the distance to the closes atom from the given point"));
+      "Returns the name and the distance to the closest atom from the given point"));
   return lib;
 }
 //..............................................................................

@@ -2219,7 +2219,7 @@ TLibrary* TAutoDB::ExportLibrary(const olxstr& name) {
   );
   lib->Register(
     new TFunction<TAutoDB>(this, &TAutoDB::LibURatio, "URatio", fpNone | fpOne,
-      "Returns/sets a ration between atom U and mean U of the confident atoms to"
+      "Returns/sets a ratio between atom U and mean U of the confident atoms to"
       " consider promotion")
   );
   lib->Register(

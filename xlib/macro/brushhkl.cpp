@@ -113,6 +113,6 @@ void XLibMacros::macHklBrush(TStrObjList &Cmds, const TParamList &Options, TMacr
     }
     delete refs[i];
   }
-  XApp.NewLogEntry() << "Ommited " << deletedRefs << " reflections";
+  XApp.NewLogEntry() << "Omitted " << deletedRefs << " reflections";
   Hkl.SaveToFile("brushed.hkl", toSave);
 }

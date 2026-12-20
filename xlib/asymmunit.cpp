@@ -1964,9 +1964,9 @@ TLibrary* TAsymmUnit::ExportLibrary(const olxstr& name)  {
   olx_vptr<TAsymmUnit> thip(new VPtr);
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibNewAtom, "NewAtom", fpFour|fpFive,
-    "Adds a new atom to the asymmetric unit and return its ID, by which it can"
-    " be referred. The function takes the atom name and coordinates, the "
-    "optional 5th parameter specifies if the position has to be tested for an "
+    "Adds a new atom to the asymmetric unit and returns its ID, by which it can"
+    " be referred to. The function takes the atom name and coordinates, the "
+    "optional 5th parameter specifies if the position has to be tested for "
     "existing atoms. If -1 is returned, the atom is not created"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibGetAtomCount, "GetAtomCount", fpNone|fpOne,
@@ -2019,14 +2019,14 @@ TLibrary* TAsymmUnit::ExportLibrary(const olxstr& name)  {
     "Returns volume of the unit cell") );
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetAtomCrd, "SetAtomCrd", fpFour,
-    "Sets atom coordinates to specified values, first parameters is the atom "
+    "Sets atom coordinates to specified values, first parameter is the atom "
     "ID"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetAtomPart, "SetAtomPart", fpTwo,
-    "Sets part of the atom specified atom"));
+    "Sets part of the specified atom"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetAtomU, "SetAtomU", fpAny,
-    "Sets atoms Uiso/anis first paramater is the atom ID followed by 1 or six "
+    "Sets atoms Uiso/anis first parameter is the atom ID followed by 1 or six "
     "parameters"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetAtomOccu, "SetAtomOccu", fpTwo,
@@ -2037,7 +2037,7 @@ TLibrary* TAsymmUnit::ExportLibrary(const olxstr& name)  {
     "Sets atom labels to provided value. The first parameter is the atom ID"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibGetAtomLabel, "GetAtomlabel", fpOne|fpTwo,
-    "The takes two arguments - the atom ID and increment. The increment is "
+    "Takes two arguments - the atom ID and increment. The increment is "
     "used to navigate through the periodic table, so increment +1 will return "
     "next element and -1 the previous element in the periodic table. With one"
     " argument returns the specified atom label"));
@@ -2046,16 +2046,16 @@ TLibrary* TAsymmUnit::ExportLibrary(const olxstr& name)  {
     "Checks status of specified atom"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibIsPeak, "IsPeak", fpOne,
-    "Checks if specified atom is  peak"));
+    "Checks if the specified atom is a Q-peak"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibGetZ, "GetZ", fpNone,
     "Returns current Z"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetZ, "SetZ", fpOne,
-    "Sets current Z. Does not update content or whatsoever"));
+    "Sets current Z. Does not update the content or anything else"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibGetZprime, "GetZprime", fpNone,
-    "Returns current Z divided byt the number of matrices of current "
+    "Returns current Z divided by the number of matrices of current "
     "spacegroup"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetZprime, "SetZprime", fpOne,
@@ -2074,7 +2074,7 @@ TLibrary* TAsymmUnit::ExportLibrary(const olxstr& name)  {
     "Returns fractional coordinates"));
   lib->Register(new TFunction<TAsymmUnit>(thip,
     &TAsymmUnit::LibSetAtomDisp, "SetAtomDisp", fpThree,
-    "Set atom's inelastic scattering part"));
+    "Sets the inelastic scattering (f', f\") of the specified atom"));
   return lib;
 }
 //..............................................................................

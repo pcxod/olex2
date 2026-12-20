@@ -178,7 +178,7 @@ bool THtml::IsCachedWindow(wxWindow *w) const {
 //.............................................................................
 namespace {
   // stands in for a released window: ~wxHtmlWidgetCell calls Destroy on it
-  struct TReleasedWindow : public wxWindow {
+  struct TReleasedWindow : public wxWindow, public IOlxObject {
     virtual bool Destroy() { return true; }
   };
 
@@ -194,7 +194,7 @@ namespace {
 }
 //.............................................................................
 wxWindow *THtmlWidgetCell::Release() {
-  static wxWindow *placeholder = new TReleasedWindow; // never deleted
+  static wxWindow *placeholder = &TEGC::AddP(new TReleasedWindow());
   wxWindow *w = m_Wnd;
   m_Wnd = placeholder;
   return w;
@@ -447,7 +447,7 @@ bool THtml::LoadPage(const wxString &file) {
   if (!TZipWrapper::IsValidFileName(TestFile) &&
     !TFileHandlerManager::Exists(file))
   {
-    TBasicApp::NewLogEntry(logError) << "File does not exists: '" <<
+    TBasicApp::NewLogEntry(logError) << "File does not exist: '" <<
       file << '\'';
     return false;
   }

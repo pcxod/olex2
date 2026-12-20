@@ -179,7 +179,7 @@ void TMainForm::funFileLast(const TStrObjList& Params, TMacroData &E)  {
     return;
   }
   if( !TEFile::Exists(FRecentFiles[index]) )  {
-    E.ProcessingError(__OlxSrcInfo, "file does not exists anymore");
+    E.ProcessingError(__OlxSrcInfo, "file does not exist anymore");
     return;
   }
   E.SetRetVal(FRecentFiles[index]);
@@ -1151,7 +1151,7 @@ void TMainForm::macCapitalise(TStrObjList &Cmds, const TParamList &Options,
   for( size_t i=0; i < xatoms.Count(); i++ )  {
     if( xatoms[i]->CAtom().GetTag() != 0 )  continue;
     const olxstr& label = xatoms[i]->CAtom().GetLabel();
-    const size_t len = olx_min(Cmds[0].Length(), label.Length());
+    const size_t len = olx_min(format.Length(), label.Length());
     olxstr new_label(label);
     for( size_t j=0; j < len; j++ )   {
       if( format[j] >= 'a' && format[j] <= 'z' )
@@ -1309,7 +1309,7 @@ void TMainForm::macExec(TStrObjList& Cmds, const TParamList& Options, TMacroData
     Cout = !Options.GetBoolOption('o'),    // catch output
     quite = Options.GetBoolOption('q');
 
-  olxstr dubFile(Options.FindValue('s', EmptyString()));
+  olxstr dubFile(Options.FindValue('d', EmptyString()));
 
   olxstr Tmp;
   for (size_t i = 0; i < Cmds.Count(); i++) {
@@ -1788,7 +1788,7 @@ void TMainForm::macLink(TStrObjList &Cmds, const TParamList &Options,
   if( TEFile::Exists(FN) )
     FXApp->GetRenderer().GetStyles().SetLinkFile(FN);
   else  {
-    Error.ProcessingError(__OlxSrcInfo, "file does not exists : ") << FN;
+    Error.ProcessingError(__OlxSrcInfo, "file does not exist : ") << FN;
     return;
   }
 }
@@ -1822,7 +1822,7 @@ void TMainForm::macStyle(TStrObjList &Cmds, const TParamList &Options, TMacroDat
       if( TEFile::Exists(FN) )
         DefStyle = FN;
       else  {
-        Error.ProcessingError(__OlxSrcInfo, "specified file does not exists" );
+        Error.ProcessingError(__OlxSrcInfo, "specified file does not exist" );
         return;
       }
       return;
@@ -1864,7 +1864,7 @@ void TMainForm::macScene(TStrObjList &Cmds, const TParamList &Options, TMacroDat
     if( TEFile::Exists(FN) )
       DefSceneP = FN;
     else  {
-      Error.ProcessingError(__OlxSrcInfo, "specified file does not exists");
+      Error.ProcessingError(__OlxSrcInfo, "specified file does not exist");
       return;
     }
   }
@@ -4726,7 +4726,7 @@ void TMainForm::macStartLogging(TStrObjList &Cmds, const TParamList &Options,
   if (clear) {
     if (TEFile::Exists(Cmds[0])) {
       if (!TEFile::DelFile(Cmds[0])) {
-        TBasicApp::NewLogEntry(logError) << "Faield to delete log file: '" <<
+        TBasicApp::NewLogEntry(logError) << "Failed to delete log file: '" <<
           Cmds[0] << '\'';
       }
     }

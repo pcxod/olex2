@@ -120,7 +120,7 @@ void TLS::printDiff(const olxstr &title) const {
   TBasicApp::NewLogEntry() << "R2(vol)=" <<
     olxstr::FormatFloat(2, 100*sqrt(R2/UobsVolSum_sq)) << " %";
   TBasicApp::NewLogEntry() << "sum(V)=" <<
-    olxstr::FormatFloat(3, 100*UobsVolSum, true) << " A^3";
+    olxstr::FormatFloat(3, UobsVolSum, true) << " A^3";
 }
 
 void TLS::printFOM() const {

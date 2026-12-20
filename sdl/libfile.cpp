@@ -218,14 +218,14 @@ TLibrary* LibFile::ExportLibrary(const olxstr& name) {
   lib->Register(
     new TStaticFunction(&LibFile::CreateRelativePath, "RelativePath",
       fpOne | fpTwo,
-      "Returns a path to a folder relative to basedir; arguments are "
-      "(base=basedir,path)")
+      "Returns the path relative to a base folder; arguments are "
+      "(path,base=basedir)")
   );
   lib->Register(
     new TStaticFunction(&LibFile::ExpandRelativePath, "AbsolutePath",
       fpOne | fpTwo,
-      "Returns an absolute path to a folder relative to the basedir; arguments "
-      "are (base=basedir,path)")
+      "Returns the absolute path for a path relative to a base folder; "
+      "arguments are (path,base=basedir)")
   );
   return lib;
 }

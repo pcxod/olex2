@@ -125,11 +125,11 @@ TLibrary* ExperimentalDetails::ExportLibrary(const olxstr& name) {
   lib->Register(
     new TFunction<ExperimentalDetails>(thip,
     &ExperimentalDetails::LibRadiation, "Radiation", fpNone|fpOne,
-    "Returns/sets experiment wavelength in angstrems") );
+    "Returns/sets experiment wavelength in Angstroms") );
   lib->Register(
     new TFunction<ExperimentalDetails>(thip,
     &ExperimentalDetails::LibSize, "Size", fpNone|fpOne,
-    "Returns/sets crystal size. Returns/accepts strings line 0.5x0.5x0.5 "
+    "Returns/sets crystal size. Returns/accepts strings like 0.5x0.5x0.5 "
     "(in mm)"));
   return lib;
 }

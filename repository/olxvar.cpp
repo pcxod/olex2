@@ -237,7 +237,7 @@ const olxstr& TOlxVars::GetVarStr(size_t index) {
   }
   else {
     return TEGC::Add(
-      new olxstr(PythonExt::ParseStr(PyObject_Repr(po)))
+      new olxstr(PythonExt::ParseStr(PythonExt::auto_dec_ref(PyObject_Repr(po)).obj))
     );
   }
 }
@@ -308,7 +308,7 @@ TLibrary *TOlxVars::ExportLibrary(const olxstr &name, TLibrary *_l) {
       "Flush", fpTwo|fpThree, "Saves variables to a file. The second argument is a "
       "mask in the form '*' 'settings.*' etc, if the 3rd argument [0] is "
       "specified the variable names used as substringFrom(3rd arg); note that "
-      "if the name is shorter that the value of the 3rd argument - the value "
+      "if the name is shorter than the value of the 3rd argument - the value "
       "is not saved."));
   return l;
 }

@@ -2364,18 +2364,17 @@ TLibrary *Analysis::ExportLibrary(const olxstr& name) {
   TLibrary* lib = new TLibrary(name);
   lib->Register(
     new TStaticFunction(&Analysis::funTrim, "Trim", fpNone | fpOne,
-    "Trims the size of the assymetric unit according to the 18 A^3 rule."
+    "Trims the size of the asymmetric unit according to the 18 A^3 rule. "
     "Returns true if any atoms were deleted")
     );
   lib->Register(
     new TStaticFunction(&Analysis::funFindScale, "Scale", fpNone | fpOne,
-    "Scales the Q-peaks according to found fragments."
+    "Scales the Q-peaks according to found fragments. "
     "Returns the scale or 0")
     );
   lib->Register(
     new TStaticFunction(&Analysis::funAnaluseUeq, "AnalyseUeq", fpNone | fpOne,
-    ""
-    "")
+    "Prints the mean Ueq for each fragment. Always returns false")
     );
   return lib;
 }

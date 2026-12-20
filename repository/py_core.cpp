@@ -883,7 +883,7 @@ static PyMethodDef CORE_Methods[] = {
   {"SetVar", pySetVar, METH_VARARGS, "Sets value of specified variable"},
   {"UnsetVar", pyUnsetVar, METH_VARARGS,
   "Unsets specified variable. Returns True if the variable existed, "
-  "False if it did not exist and None if an error occured"},
+  "False if it did not exist and None if an error occurred"},
   {"FindValue", pyVarValue, METH_VARARGS,
   "Returns value of specified variable or empty string"},
   {"FindObject", pyVarObject, METH_VARARGS,

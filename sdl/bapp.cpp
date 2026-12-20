@@ -587,7 +587,7 @@ void BAPP_Digest(const TStrObjList& Params, TMacroData &E) {
     E.SetRetVal(SHA256::Digest(f));
   }
   else {
-    E.ProcessingError(__OlxSrcInfo, "Unknow digest requested");
+    E.ProcessingError(__OlxSrcInfo, "Unknown digest requested");
   }
   sw.stop();
 }
@@ -655,13 +655,13 @@ TLibrary* TBasicApp::ExportLibrary(const olxstr& lib_name)  {
     "Returns number of options passed to the application"));
   lib->Register(new TStaticFunction(BAPP_SetOpt,
     "SetOption", fpOne|fpTwo,
-    "Sets application given like 'option=value' or name and value pair and saves"
+    "Sets application option given like 'option=value' or name and value pair and saves"
     " the options. Application may need to be restarted for the options to take "
     "effect"));
   lib->Register(new TStaticFunction(BAPP_GetOpt,
     "GetOpt", fpOne,
-    "Returns application 'option=value' value by index. '=' only added if the"
-    " values is not empty"));
+    "Returns application 'option=value' value by index. '=' only added if the "
+    "value is not empty"));
   lib->Register(new TStaticFunction(BAPP_GetOptValue,
     "OptValue", fpOne|fpTwo,
     "Returns value of the given option (default may be provided)"));
@@ -672,7 +672,7 @@ TLibrary* TBasicApp::ExportLibrary(const olxstr& lib_name)  {
     "Sets/Returns current procedure profiling status"));
   lib->Register(new TStaticFunction(BAPP_Verbose,
     "Verbose", fpNone | fpOne,
-    "Sets/Returns if the verbose messages to be logged or discared"));
+    "Sets/Returns if the verbose messages to be logged or discarded"));
   lib->Register(new TStaticFunction(BAPP_AutoFlush,
     "AutoFlushLog", fpNone | fpOne,
     "Sets/Returns Log's auto flushing status"));

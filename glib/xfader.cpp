@@ -106,7 +106,7 @@ void TXFader::InitBG(bool v)  {
   if( v )  {
     if( Background != NULL )  {
       if( BGHeight != Parent.GetHeight() || BGWidth != Parent.GetWidth() )  {
-        delete [] Foreground;
+        delete [] Background;
         Background = new char [Parent.GetHeight()*Parent.GetWidth()*4];
       }
     }

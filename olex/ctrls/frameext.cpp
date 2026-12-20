@@ -82,7 +82,7 @@ void TMainFrame::ShowAlert(const TExceptionBase &e, const olxstr &msg, bool log)
   TStrList sl;
   e.GetException()->GetStackTrace(sl);
   if( log )  {
-    TBasicApp::NewLogEntry() << "Exception occured:" << NewLineSequence() <<
+    TBasicApp::NewLogEntry() << "Exception occurred:" << NewLineSequence() <<
       msg << NewLineSequence() << sl;
   }
   wxMessageBox(sl.Text(NewLineSequence()).u_str(),

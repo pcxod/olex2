@@ -2155,7 +2155,7 @@ TLibrary* TXGrid::ExportLibrary(const olxstr& name)  {
     &TXGrid::LibDepth, "Depth",
     fpNone | fpOne | fpThree, "Returns/sets current depth"));
   lib->Register(new TFunction<TXGrid>(this,
-    &TXGrid::LibDepth, "MaxDepth",
+    &TXGrid::LibMaxDepth, "MaxDepth",
     fpNone, "Returns maximum available depth"));
   lib->Register(new TFunction<TXGrid>(this,
     &TXGrid::LibContours, "Contours",

@@ -350,6 +350,17 @@ public:
   static olxcstr &ModuleName();
 
   static PyObject *init_module(const olxcstr &name, PyMethodDef *m_def);
+
+  struct Dereferencer {
+    PyObject* obj;
+    Dereferencer(PyObject* obj) : obj(obj) {}
+    Dereferencer(Dereferencer&& o) : obj(o.obj) { o.obj = 0; }
+    Dereferencer(const Dereferencer&) = delete;
+    Dereferencer& operator=(const Dereferencer&) = delete;
+    ~Dereferencer() { Py_XDECREF(obj); }
+  };
+
+  static Dereferencer auto_dec_ref(PyObject* obj) {  return Dereferencer(obj); }
 };
 
 #endif // _PYTHON

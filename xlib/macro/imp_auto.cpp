@@ -192,7 +192,7 @@ void XLibMacros::macClean(TStrObjList &Cmds, const TParamList &Options,
       changeNPD = _v.ToSizeT();
     }
   }
-  const bool skipClose = Options.GetBoolOption("sc", false,true);
+  const bool skipClose = Options.GetBoolOption("cs", false, true);
   olxstr aq_str = Options.FindValue("aq");
   const bool analyseQ = aq_str.IsEmpty();
   const bool assignTypes = !Options.Contains("at");

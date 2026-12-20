@@ -4182,7 +4182,7 @@ TLibrary* RefinementModel::ExportLibrary(const olxstr& name) {
     new TFunction<RefinementModel>(thip, &RefinementModel::LibModelSrc,
       "ModelSrc",
       fpNone | fpOne,
-      "Sets the source for this model - an identifier for the external code when "
+      "Returns/sets the source for this model - an identifier for the external code when "
       "reading a model file."));
 
   lib->Register(
@@ -4194,7 +4194,7 @@ TLibrary* RefinementModel::ExportLibrary(const olxstr& name) {
   lib->Register(
     new TMacro<RefinementModel>(thip, &RefinementModel::LibClearParams,
       "ClearParams",
-      "q-quiet when an item to celar does not exst",
+      "q-quiet when an item to clear does not exist",
       fpNone|fpOne,
       "Clears all stored parameters"
     ));

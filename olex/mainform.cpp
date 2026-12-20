@@ -491,24 +491,24 @@ void TMainForm::XApp(Olex2App *XA)  {
     "c-embossed output in color&;"
     "bw-embossed output in b&w&;"
     "pq-highest (picture) quality&;"
-    "nbg-mask the background with 0 alpha (an rgb colour may be gives)&;"
+    "nbg-mask the background with 0 alpha (an rgb colour may be given)&;"
     "dpi-the physical resolution to be written to the file&;"
     ,
     fpOne|fpTwo,
     "Outputs a raster picture. Output file name is required, if a second "
     "numerical parameter is provided, it is considered to be image resolution "
-    "in range [0.1-10] in screen sizes, anythin greater than 10 is considered "
+    "in range [0.1-10] in screen sizes, anything greater than 10 is considered "
     "as the desired picture width.");
   this_InitMacroD(Picta,
     "pq-picture quality&;"
-    "nbg-mask the background with 0 alpha (an rgb colour may be gives)&;"
+    "nbg-mask the background with 0 alpha (an rgb colour may be given)&;"
     "dpi-the physical resolution to be written to the file&;"
     ,
     fpOne|fpTwo,
     "A portable version of pict with limited resolution (OS/graphics card "
     "dependent). Not stable on some graphics cards");
   this_InitMacroD(Echo,
-    "m-the printing color (info, warning, error or exceptiion)&;"
+    "m-the printing color (info, warning, error or exception)&;"
     "c-copy printed information to clipboard",
     fpAny,
     "Prints provided string, functions are evaluated before printing");
@@ -521,7 +521,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     "lw_pie-line width [0.5] of the octant stripes&;"
     "lw_octant-line width [0.5] of the octant arcs&;"
     "lw_font-line width [1] for the vector font&;"
-    "lw_ellipse-line width [0.5] of the ellipse&;"
+    "lw_ellipse-line width [1] of the ellipse&;"
     "scale_hb-scale for H-bonds [0.5]&;"
     "p-perspective &;"
     "octants-comma separated atom types/names ADP's of which to be rendered "
@@ -556,7 +556,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Prints a string, but only after a new line character is encountered");
 
   this_InitMacroD(Clear, EmptyString(), fpNone|fpOne,
-    "When no arguments is given, clears console buffer (text). If 'groups' is"
+    "When no arguments are given, clears console buffer (text). If 'groups' is"
     " the first argument - all objects are put back to the default groups.");
   this_InitMacroD(Rota, EmptyString(), fpTwo|fpFive,
     "For two arguments the first one specifies axis of rotation (1,2,3 or "
@@ -571,19 +571,19 @@ void TMainForm::XApp(Olex2App *XA)  {
     "prints current status of the mode");
   this_InitMacroD(ListenCmd, EmptyString(), fpAny,
     "Listens for changes in a file provided as argument. If the file content "
-    "changes its first line is ran as a command. If no arguments provided "
+    "changes its first line is run as a command. If no arguments provided "
     "prints current status of the mode");
   #ifdef __WIN32__
   this_InitMacroD(WindowCmd, EmptyString(), fpAny^(fpNone|fpOne),
-    "Windows specific command which send a command to a process with GUI "
+    "Windows specific command which sends a command to a process with GUI "
     "window. First argument is the window name, the second is the command. "
     "'nl' is considered as a new line char and 'sp' as white space char");
   #endif
   this_InitMacroD(ProcessCmd, EmptyString(), fpAny^(fpNone|fpOne),
-    "Send a command to current process. 'nl' is translated to the new line "
+    "Sends a command to current process. 'nl' is translated to the new line "
     "char and 'sp' to the white space char");
   this_InitMacroD(Wait, "r-during wait all events are processed", fpOne,
-    "Forces Olex2 and calling process to sleep for provided number of "
+    "Forces Olex2 and calling process to sleep for the provided number of "
     "milliseconds");
 
   this_InitMacroD(SwapBg, EmptyString(), fpNone,
@@ -609,7 +609,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Prints available information. If no arguments provided prints available "
     "commands");
   this_InitMacroD(Hide,
-    "b-also hides all bonds atatched to the selected atoms",
+    "b-also hides all bonds attached to the selected atoms",
     fpAny,
     "Hides selected objects or provided atom names (no atom related objects as"
     " bonds are hidden automatically)");
@@ -635,7 +635,8 @@ void TMainForm::XApp(Olex2App *XA)  {
       "Loads style/scene/view/gview/model/radii/ginfo. For radii accepts sfil, vdw, pers"),
     libChain
   );
-  this_InitMacro(Link, , fpNone|fpOne);
+  this_InitMacroD(Link, EmptyString(), fpNone|fpOne,
+    "Ties the drawing style to a scene file. Arguments: [file | none]");
   this_InitMacroD(Style, "s-shows a file open dialog", fpNone|fpOne,
     "Prints default style or sets it (none resets)");
   this_InitMacroD(Scene, "s-shows a file open dialog", fpNone|fpOne,
@@ -645,16 +646,22 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Sets the number of visible text lines in the console. Use -1 to display "
     "all lines");
 
-  this_InitMacro(Ceiling, , fpOne);
-  this_InitMacro(Fade, , fpThree);
+  this_InitMacroD(Ceiling, EmptyString(), fpOne,
+    "Shows or hides a coloured layer in front of the model. Arguments: "
+    "on|off");
+  this_InitMacroD(Fade, EmptyString(), fpThree,
+    "Lets the model fade in or out. Arguments: from to step");
 
-  this_InitMacro(WaitFor, , fpOne);
+  this_InitMacroD(WaitFor, EmptyString(), fpOne,
+    "Lets a script wait for an animation or a program. Arguments: "
+    "fade|xfader|rota|process");
 
   this_InitMacroD(HtmlPanelSwap, EmptyString(), fpNone|fpOne,
     "Swaps or sets the position of the HTML GUI panel. If no arguments given -"
     " swaps the panel position. The position can be specified by left and "
     "right");
-  this_InitMacro(HtmlPanelWidth, , fpNone|fpOne);
+  this_InitMacroD(HtmlPanelWidth, EmptyString(), fpNone|fpOne,
+    "Prints or sets the width of the panel. Arguments: [pixels | percent%]");
   this_InitMacroD(HtmlPanelVisible, EmptyString(), fpNone|fpOne|fpTwo,
     "Swaps visibility of the HTML GUI panel or sets it to a given state"
     " (true/false)");
@@ -678,7 +685,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     " part value&;"
     "s-[grow] short interactions; [name] suffix;"
     " [fit] split, atoms to split offset [0]&;"
-    "t-[name] type&;temperature correction for distance [hfix]"
+    "t-[name] type; [hfix] temperature correction for distance&;"
     "c-[grow] covalent bonds; [move] copy fragments instead of moving&;"
     "r-[split] a restraint/constraint for split atoms; [grow] show radial "
     "bonds between the same atoms; [fit] rotation angle increment (smooth "
@@ -704,29 +711,36 @@ void TMainForm::XApp(Olex2App *XA)  {
   this_InitMacroD(ShowStr, EmptyString(), fpNone|fpOne|psFileLoaded,
     "Shows/hides structure and console buffer");
   // not implemented
-  this_InitMacro(Bind, , fpTwo);
+  this_InitMacroD(Bind, EmptyString(), fpTwo,
+    "Ties a command to the mouse wheel. Arguments: wheel command");
 
   this_InitMacroD(Grad,
     "i-toggles gradient mode and the user/white background&;"
     "p-sets/removes the gradient picture, the picture is assumed to have "
     "power of 2 dimensions (like 512x256), it is stretched if needed",
     fpNone|fpOne|fpFour,
-    "Sets options for the background gradient. No options - showsn the "
+    "Sets options for the background gradient. No options - shows the "
     "gradient dialog where the user can choose the gradient colors. One "
     "parameter is expected to be a boolean - shows/hides the gradient. Four "
-    "parameters specify the gradient colours explicetly.");
+    "parameters specify the gradient colours explicitly.");
 
   this_InitMacroD(EditAtom, "cs-do not clear the selection",
     fpAny|psFileLoaded,
     "Shows information for the given atom and all of its dependents");
-  this_InitMacro(EditIns, , fpNone|psFileLoaded);
-  this_InitMacro(HklEdit, , fpNone|fpOne|fpThree);
-  this_InitMacro(HklView, , fpNone|fpOne);
+  this_InitMacroD(EditIns, EmptyString(), fpNone|psFileLoaded,
+    "Opens the instructions of the model in a text editor");
+  this_InitMacroD(HklEdit, EmptyString(), fpNone|fpOne|fpThree,
+    "Shows the worst reflections with their equivalents, to leave out "
+    "single ones. Arguments: [h k l]");
+  this_InitMacroD(HklView, EmptyString(), fpNone|fpOne,
+    "Shows the reflections in reciprocal space. Arguments: [true|false]");
 
   // not implemented
-  this_InitMacro(HklExtract, , fpOne|psFileLoaded);
+  this_InitMacroD(HklExtract, EmptyString(), fpOne|psFileLoaded,
+    "Does nothing any more");
 
-  this_InitMacro(ViewGrid, , fpNone|fpOne);
+  this_InitMacroD(ViewGrid, EmptyString(), fpNone|fpOne,
+    "Shows a density map from a text file. Arguments: [file]");
 
   this_InitMacroD(Popup,
     "w-width&;"
@@ -748,16 +762,26 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Runs provided python lines '\\n' is used as new line separator or shows "
     "a text input window");
 
-  this_InitMacro(CreateMenu, c&;s&;r&;m, fpOne|fpTwo|fpThree);
-  this_InitMacro(DeleteMenu, , fpOne);
-  this_InitMacro(EnableMenu, , fpOne);
-  this_InitMacro(DisableMenu, , fpOne);
-  this_InitMacro(CheckMenu, , fpOne);
-  this_InitMacro(UncheckMenu, , fpOne);
+  this_InitMacroD(CreateMenu, "c&;s&;r&;m", fpOne|fpTwo|fpThree,
+    "Adds an entry to the menu. Arguments: Menu;Entry command [before] [-c] "
+    "[-r] [-s=state] [-m=mode]");
+  this_InitMacroD(DeleteMenu, EmptyString(), fpOne,
+    "Removes an entry from the menu. Arguments: Menu;Entry");
+  this_InitMacroD(EnableMenu, EmptyString(), fpOne,
+    "Makes a menu entry available. Arguments: Menu;Entry");
+  this_InitMacroD(DisableMenu, EmptyString(), fpOne,
+    "Greys out a menu entry. Arguments: Menu;Entry");
+  this_InitMacroD(CheckMenu, EmptyString(), fpOne,
+    "Puts a tick at a menu entry. Arguments: Menu;Entry");
+  this_InitMacroD(UncheckMenu, EmptyString(), fpOne,
+    "Removes the tick from a menu entry. Arguments: Menu;Entry");
 
-  this_InitMacro(CreateShortcut, , fpTwo);
+  this_InitMacroD(CreateShortcut, EmptyString(), fpTwo,
+    "Ties a command to a key. Arguments: key command");
 
-  this_InitMacro(SetCmd, , fpAny);
+  this_InitMacroD(SetCmd, EmptyString(), fpAny,
+    "Writes a command into the command line without running it. Arguments: "
+    "text");
 
   this_InitMacroD(UpdateOptions, EmptyString(), fpNone,
     "Shows the Update Options dialog");
@@ -767,28 +791,42 @@ void TMainForm::XApp(Olex2App *XA)  {
     ,
     fpNone,
     "Does check for the updates");
-  this_InitMacro(Reload, , fpOne);
-  this_InitMacro(StoreParam, , fpTwo|fpThree);
-  this_InitMacro(SelBack, a&;o&;x, fpNone);
+  this_InitMacroD(Reload, EmptyString(), fpOne,
+    "Loads macros, the help file, the translation or the options again. "
+    "Arguments: macro|help|dictionary|options");
+  this_InitMacroD(StoreParam, EmptyString(), fpTwo|fpThree,
+    "Keeps a value for the next start. Arguments: name value [true]");
+  this_InitMacroD(SelBack, "a&;o&;x", fpNone,
+    "Selects again what was selected before");
 
   this_InitMacroD(CreateBitmap,
     "r-do not resize",
     fpTwo | fpThree,
     "Creates a bitmap in the GL window at a default position, "
     "[l]eft_[r]ight_[t]op_[b]ottom_[c]enter or given [x,y] coordinates");
-  this_InitMacro(DeleteBitmap, , fpOne);
-  this_InitMacro(Tref, ,fpOne|fpTwo|psCheckFileTypeIns);
-  this_InitMacro(Patt, ,fpNone|psCheckFileTypeIns);
+  this_InitMacroD(DeleteBitmap, EmptyString(), fpOne,
+    "Removes an image from the window of the model. Arguments: name");
+  this_InitMacroD(Tref, EmptyString(), fpOne|fpTwo|psCheckFileTypeIns,
+    "Solves the structure again with the best tries of ShelXS. Arguments: "
+    "number");
+  this_InitMacroD(Patt, EmptyString(), fpNone|psCheckFileTypeIns,
+    "Reads Patterson solutions of ShelXS");
 
-  this_InitMacro(InstallPlugin,
-    "l-local installation from a zip file, which must contains index.ind",
-    fpOne);
-  this_InitMacro(SignPlugin, ,fpAny^(fpOne|fpNone));
-  this_InitMacro(UninstallPlugin, ,fpOne);
-  this_InitMacro(UpdateFile, f,fpOne);
-  this_InitMacro(NextSolution, ,fpNone);
+  this_InitMacroD(InstallPlugin, "l-local installation from a zip file, which must contain index.ind", fpOne,
+    "Installs a plugin, or removes it if it is installed. Arguments: name "
+    "[-l=file.zip]");
+  this_InitMacroD(SignPlugin, EmptyString(), fpAny^(fpOne|fpNone),
+    "Stores the signature of a plugin. Arguments: name signature");
+  this_InitMacroD(UninstallPlugin, EmptyString(), fpOne,
+    "Removes a plugin. Arguments: name");
+  this_InitMacroD(UpdateFile, "f", fpOne,
+    "Updates a single file of the program. Arguments: file [-f]");
+  this_InitMacroD(NextSolution, EmptyString(), fpNone,
+    "Shows the next one of several solutions");
 
-  this_InitMacro(ShowWindow, ,fpOne|fpTwo);
+  this_InitMacroD(ShowWindow, EmptyString(), fpOne|fpTwo,
+    "Shows or hides the help, the info box or the command line. Arguments: "
+    "help|info|cmdline [true|false]");
 
   this_InitMacroD(Schedule,
     "r-repeatable&;"
@@ -800,10 +838,11 @@ void TMainForm::XApp(Olex2App *XA)  {
     "provided interval (first argument). If the interval is not specified the "
     "requested macro is called when the program is idle");
 
-  this_InitMacro(Test, , fpAny);
+  this_InitMacroD(Test, EmptyString(), fpAny,
+    "For testing the program");
 
   this_InitMacroD(IT,
-    "o-orients basis according to principle axes of inertia",
+    "o-orients basis according to principal axes of inertia",
     fpAny,
     "Calculates tensor of inertia");
 
@@ -815,7 +854,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     "lattice points/grid");
   this_InitMacroD(AddObject,
     "g-grow for spheres using current model&;"
-    "c-given coordinates are Cartesioan [false]&;"
+    "c-given coordinates are Cartesian [false]&;"
     "s-scale factor for the coordinates of a poly obj file [1]&;"
     "f-file with one packed RGB per face of a poly obj file, overrides the mtl&;"
     "t-opacity of a coloured poly obj, 0..1 [1]&;"
@@ -848,7 +887,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     );
 
   this_InitMacroD(ShowSymm, EmptyString(), fpNone|fpOne,
-    "Shows symmetry elements of the unitcell");
+    "Shows symmetry elements of the unit cell");
   this_InitMacroD(Textm, EmptyString(), fpOne,
     "Runs subsequent commands stored in a text file");
   this_InitMacroD(TestStat, EmptyString(), fpOne,
@@ -858,7 +897,9 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Exports given fonts into Olex2 portable format. At maximum two fonts a "
     "file are supported: a fixed and a proportional font. Example: ExportFont "
     "ChooseFont()&ChooseFont test.fnt");
-  this_InitMacroD(ImportFont, EmptyString(), fpTwo, "");
+  this_InitMacroD(ImportFont, EmptyString(), fpTwo,
+    "Uses a font from a file made with ExportFont. Arguments: "
+    "Console|Picture_labels file.fnt");
   this_InitMacroD(ImportFrag,
     "p-part to assign&;"
     "d-generate DFIX for 1-2 and 1-3 distances&;"
@@ -875,7 +916,7 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Internal routine for synchronisation");
   this_InitMacroD(FlushFS, EmptyString(),
     (fpOne|fpNone),
-    "Saves current content of the virtual file system. If no parameters is "
+    "Saves current content of the virtual file system. If no parameters are "
     "given - the global state is saved. Possible arguments: global, "
     "structure");
   this_InitMacroD(Elevate, EmptyString(),
@@ -888,11 +929,11 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Restarts Olex2");
   this_InitMacroD(ADPDisp, EmptyString(),
     fpTwo|fpNone,
-    "Compares two structures in the terms of atomsic dispacement after the "
+    "Compares two structures in the terms of atomic displacement after the "
     "structure optimisation and the experimental ADP. First structure is the "
-    "XRay experimental structure and the second is the optimised one. The "
+    "X-ray experimental structure and the second is the optimised one. The "
     "structures are expected to have identical labelling scheme. If no "
-    "arguments is given - the procedure prints lengths cut by ADPs on the "
+    "arguments are given - the procedure prints lengths cut by ADPs on the "
     "bonds.");
   this_InitMacroD(RegisterFonts,
     EmptyString(),
@@ -901,47 +942,76 @@ void TMainForm::XApp(Olex2App *XA)  {
 
   // FUNCTIONS _________________________________________________________________
 
-  this_InitFunc(FileLast, fpNone|fpOne);
-  this_InitFunc(FileSave, fpThree|fpFour);
-  this_InitFunc(FileOpen, fpThree|fpFour);
+  this_InitFuncD(FileLast, fpNone|fpOne,
+    "Returns the full name of the file that was open before the current one");
+  this_InitFuncD(FileSave, fpThree|fpFour,
+    "Shows a dialog to pick a file name to save to and returns it, or an "
+    "empty string if cancelled. Arguments: title, filter, folder [default "
+    "name]");
+  this_InitFuncD(FileOpen, fpThree|fpFour,
+    "Shows a dialog to pick a file to open and returns its name, or an "
+    "empty string if cancelled. Arguments: title, filter, folder [default "
+    "name]");
   this_InitFuncD(ChooseDir, fpNone|fpOne|fpTwo,
     "Shows a dialog to pick a folder. Arguments [title=Choose directory],"
     " [default path=current directory].");
 
-  this_InitFunc(Strcat, fpTwo);
-  this_InitFunc(Strcmp, fpTwo);
+  this_InitFuncD(Strcat, fpTwo,
+    "Returns the two strings joined together");
+  this_InitFuncD(Strcmp, fpTwo,
+    "Returns true if the two strings are equal, case sensitive");
 
   this_InitFuncD(GetEnv, fpNone|fpOne,
-    "Prints all variables if no arguments is given or returns the given "
-    "veariable value");
+    "Prints all variables if no arguments are given or returns the given "
+    "variable value");
 
-  this_InitFunc(Atoms, fpOne|psFileLoaded);
+  this_InitFuncD(Atoms, fpOne|psFileLoaded,
+    "Not implemented");
 
   this_InitFuncD(Sel, fpNone|fpOne|psFileLoaded,
     "Returns current selection. By default expands bonds and planes into the "
     "list of atoms. If the 'a' argument is given, returns only selected atoms."
   );
-  this_InitFunc(FPS, fpNone);
+  this_InitFuncD(FPS, fpNone,
+    "Draws the scene ten times and returns the number of frames per second");
 
-  this_InitFunc(Cursor, fpNone|fpOne|fpTwo|fpThree);
-  this_InitFunc(RGB, fpThree|fpFour);
-  this_InitFunc(Color, fpNone|fpOne|fpTwo);
+  this_InitFuncD(Cursor, fpNone|fpOne|fpTwo|fpThree,
+    "Changes the mouse cursor: busy [text for the status bar], hand, arrow, "
+    "brush or an image file name. Without arguments restores the previous "
+    "cursor");
+  this_InitFuncD(RGB, fpThree|fpFour,
+    "Returns a number for the colour given by red, green, blue [alpha], "
+    "each 0-255");
+  this_InitFuncD(Color, fpNone|fpOne|fpTwo,
+    "Shows a colour dialog and returns the colour as a number, or as "
+    "#rrggbb if the first argument is hex. The second argument is the "
+    "initial colour");
 
-  this_InitFunc(HtmlPanelWidth, fpNone|fpOne);
+  this_InitFuncD(HtmlPanelWidth, fpNone|fpOne,
+    "Returns the width of the HTML panel, -1 if it is hidden");
 
-  this_InitFunc(LoadDll, fpOne);
+  this_InitFuncD(LoadDll, fpOne,
+    "Loads an external library which implements the IOlex2Runnable "
+    "interface");
 
   this_InitFuncD(Alert, fpTwo|fpThree|fpFour|fpFive,
     "title message [flags YNCO-yes,no,cancel,ok "
-    "XHEIQ-icon:exclamation,hand,eror,information,question "
+    "XHEIQ-icon:exclamation,hand,error,information,question "
     "R-show checkbox] [checkbox message]");
 
-  this_InitFunc(IsPluginInstalled, fpOne);
-  this_InitFunc(ValidatePlugin, fpOne);
+  this_InitFuncD(IsPluginInstalled, fpOne,
+    "Returns true if the given plugin is installed");
+  this_InitFuncD(ValidatePlugin, fpOne,
+    "Always returns true");
 
   // number of lines, caption, def value
-  this_InitFunc(GetUserInput, fpThree);
-  this_InitFunc(GetUserStyledInput, fpFour);
+  this_InitFuncD(GetUserInput, fpThree,
+    "Shows a dialog to enter text and returns it, or an empty string if "
+    "cancelled. Arguments: number of lines (1 - single line, otherwise "
+    "several), title, initial text");
+  this_InitFuncD(GetUserStyledInput, fpFour,
+    "Like GetUserInput, in an editor with syntax colouring. The fourth "
+    "argument is the number of the lexer");
 
   this_InitFuncD(TranslatePhrase, fpOne,
 "Translates provided phrase into current language");
@@ -950,7 +1020,9 @@ void TMainForm::XApp(Olex2App *XA)  {
   this_InitFuncD(CurrentLanguageEncoding, fpNone,
 "Returns current language encoding, like: ISO8859-1");
 
-  this_InitFunc(ChooseElement, fpNone);
+  this_InitFuncD(ChooseElement, fpNone,
+    "Shows the periodic table and returns the symbol of the selected "
+    "element, or an empty string if cancelled");
 
   this_InitFuncD(ChooseFont, fpNone|fpOne|fpTwo,
     "Brings up a font dialog. If font information provided, initialises the "
@@ -981,17 +1053,17 @@ void TMainForm::XApp(Olex2App *XA)  {
     "Returns true if current system Windows [win], Linux/GTK [linux], Mac "
     "[mac]");
   this_InitFuncD(HasGUI, fpNone,
-    "Returns if true if Olex2 is built with GUI");
+    "Returns true if Olex2 is built with GUI");
   this_InitFuncD(CheckState, fpOne|fpTwo,
-    "Returns if true if given program state is active");
+    "Returns true if given program state is active");
   this_InitFuncD(GlTooltip, fpNone|fpOne,
     "Returns state of/sets OpenGL tooltip implementation for the main window "
     "(some old platforms do not have proper implementation of tooltips)");
   this_InitFuncD(CurrentLanguage, fpNone|fpOne,
     "Returns/sets current language");
   this_InitFuncD(GetMAC, fpNone|fpOne,
-    "Returns simicolon separated list of computer MAC addresses. If 'full' is "
-    "provided as argument, the adoptor names are also returned as "
+    "Returns semicolon separated list of computer MAC addresses. If 'full' is "
+    "provided as argument, the adapter names are also returned as "
     "adapter=""MAC;..");
   this_InitFuncD(ThreadCount, fpNone|fpOne,
     "Returns/sets the number of simultaneous tasks");

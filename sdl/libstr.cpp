@@ -37,11 +37,11 @@ TLibrary* LibStr::ExportLibrary(const olxstr& name) {
   TLibrary* lib = new TLibrary(name.IsEmpty() ? olxstr("ostr") : name);
   lib->Register(
     new TStaticFunction(&LibStr::ToUpper, "toupper", fpOne,
-      "Returns upper case version of the iput")
+      "Returns upper case version of the input")
   );
   lib->Register(
     new TStaticFunction(&LibStr::ToLower, "tolower", fpOne,
-      "Returns lower case version of the iput")
+      "Returns lower case version of the input")
   );
   lib->Register(
     new TStaticFunction(&LibStr::Add, "add", fpTwo,
@@ -50,12 +50,12 @@ TLibrary* LibStr::ExportLibrary(const olxstr& name) {
   lib->Register(
     new TStaticFunction(&LibStr::Eq, "eq", fpTwo | fpThree,
       "Returns true if strings are equal."
-      " Case sensitive by default. Third bool parameter can cnotrol it.")
+      " Case sensitive by default. Third bool parameter can control it.")
   );
   lib->Register(
     new TStaticFunction(&LibStr::Like, "like", fpTwo | fpThree,
       "Returns true if the first argument matches the wildcard."
-      " Case insenstitive by default. Third bool parameter can cnotrol it.")
+      " Case insensitive by default. Third bool parameter can control it.")
   );
   return lib;
 }

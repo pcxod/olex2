@@ -3800,7 +3800,7 @@ TLibrary*  TLattice::ExportLibrary(const olxstr& name)  {
   lib->Register(
     new TFunction<TLattice>(thisp,  &TLattice::LibIsGrown,
     "IsGrown", fpNone,
-    "Returns true if the structure is grow")
+    "Returns true if the structure is grown")
   );
   lib->Register(
     new TFunction<TLattice>(thisp, &TLattice::LibIsPolymeric,

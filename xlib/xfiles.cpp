@@ -1410,7 +1410,7 @@ void TXFile::LibGetFormula(const TStrObjList& Params, TMacroData& E)  {
       unit = true;
     }
   }
-  if (Params.Count() == 2) {
+  if (Params.Count() >= 2) {
     digits = Params[1].IsEmpty() ? -1 : Params[1].ToInt();
   }
   bool au = Params.Count() > 2 ? Params[2].ToBool() : false;
@@ -1629,9 +1629,9 @@ TLibrary* TXFile::ExportLibrary(const olxstr& name) {
       "(third argument should be 'true'). When the first argument contains "
       "'html' an html formatted string is returned, for 'list' a string like "
       "'C:26,N:45' is returned, for 'split' a space separated formula like "
-      "is 'C 1 N 1' isreturned. If there is 'unit' in the first argument - "
+      "'C 1 N 1' is returned. If there is 'unit' in the first argument - "
       "the values as on the UNIT line are returned. The second argument specifies "
-      "the nunber of digits for rounding rounding, leave empty for no rounding.")
+      "the number of digits for rounding, leave empty for no rounding.")
    );
 
   lib->Register(

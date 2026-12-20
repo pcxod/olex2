@@ -154,19 +154,19 @@ TLibrary* TGlLight::ExportLibrary(const olxstr& name)  {
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibSpotCutoff,
     "SpotCutoff", fpNone|fpOne, "Returns/sets spot cutoff property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibSpotExponent,
-    "SpotExponent", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "SpotExponent", fpNone|fpOne, "Returns/sets spot exponent property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibAmbient,
-    "Ambient", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "Ambient", fpNone|fpOne, "Returns/sets ambient property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibDiffuse,
-    "Diffuse", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "Diffuse", fpNone|fpOne, "Returns/sets diffuse property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibSpecular,
-    "Specular", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "Specular", fpNone|fpOne, "Returns/sets specular property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibPosition,
-    "Position", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "Position", fpNone|fpOne, "Returns/sets position property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibSpotDirection,
-    "SpotDirection", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "SpotDirection", fpNone|fpOne, "Returns/sets spot direction property of the light") );
   lib->Register(new TFunction<TGlLight>(this, &TGlLight::LibAttenuation,
-    "Attenuation", fpNone|fpOne, "Returns/sets enabled property of the light") );
+    "Attenuation", fpNone|fpOne, "Returns/sets attenuation property of the light") );
   return lib;
 }
 //..............................................................................
