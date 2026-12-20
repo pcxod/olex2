@@ -20,7 +20,7 @@ template <typename, typename> class ConstSortedPointerList;
  for TakeOver+delete to work!
  */
 template <class ListClass, class Comparator, typename TypeClass>
-class TTSortedListBase : public IOlxObject {
+class TTSortedListBase : public virtual IOlxObject {
 protected:
   ListClass list;
   Comparator cmp;

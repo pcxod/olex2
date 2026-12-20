@@ -268,15 +268,26 @@ Wiped whole when full; never destroyed, wx objects must not outlive the GUI
 namespace {
   struct ImgCacheEntry { wxMemoryBuffer bytes; wxImage img; };
   struct BmpCacheEntry { wxImage pin; wxBitmap bmp; };
-  olxstr_dict<ImgCacheEntry>& ImgCache() {
-    static olxstr_dict<ImgCacheEntry>* c = new olxstr_dict<ImgCacheEntry>;
-    return *c;
+  struct ImgButtonCaches : public IOlxObject {
+    olxstr_dict<ImgCacheEntry> img;
+    olxstr_dict<BmpCacheEntry> bmp;
+    static ImgButtonCaches*& instance() {
+      static ImgButtonCaches* i = 0;
+      return i;
+    }
+    ~ImgButtonCaches() { instance() = 0; }  // TEGC deleted us: forget the address
+  };
+  ImgButtonCaches& Caches() {
+    ImgButtonCaches*& i = ImgButtonCaches::instance();
+    if (i == 0) {
+      i = &TEGC::AddP(new ImgButtonCaches);
+    }
+    return *i;
   }
-  olxstr_dict<BmpCacheEntry>& BmpCache() {
-    static olxstr_dict<BmpCacheEntry>* c = new olxstr_dict<BmpCacheEntry>;
-    return *c;
-  }
+  olxstr_dict<ImgCacheEntry>& ImgCache() { return Caches().img; }
+  olxstr_dict<BmpCacheEntry>& BmpCache() { return Caches().bmp; }
 }
+//..............................................................................
 wxBitmap TImgButton::BmpFromImage(const wxImage& img, int w, int h) const {
   const olxstr key = olxstr((size_t)img.GetRefData()) << ':' << w << 'x' << h;
   const size_t ci = BmpCache().IndexOf(key);

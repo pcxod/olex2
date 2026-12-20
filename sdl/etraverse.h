@@ -139,7 +139,7 @@ struct IIterator {
 
 
 template <typename value_t>
-struct AIterable : public IOlxObject {
+struct AIterable : public virtual IOlxObject {
   typedef olx_object_ptr<IIterator<value_t> > iterator_t;
   virtual IIterator<value_t>* iterate() const = 0;
   iterator_t Iterate() const {
