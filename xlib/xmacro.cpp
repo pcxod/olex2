@@ -13234,9 +13234,9 @@ void XLibMacros::macADPInfo(TStrObjList& Cmds, const TParamList& Options,
 void XLibMacros::macWigl(TStrObjList& Cmds, const TParamList& Options,
   TMacroData& E)
 {
-  double del = 0.2, dU = 0.2;
+  double dL = 0.2, dU = 0.2;
   if (Cmds.Count() > 0) {
-    del = Cmds[0].ToDouble();
+    dL = Cmds[0].ToDouble();
   }
   if (Cmds.Count() > 1) {
     dU = Cmds[1].ToDouble();
@@ -13251,7 +13251,8 @@ void XLibMacros::macWigl(TStrObjList& Cmds, const TParamList& Options,
     }
     vec3d cc = au.Orthogonalise(a.ccrd());
     for (int ci = 0; ci < 3; ci++) {
-      double shift =  (double)rand() * del / (RAND_MAX) - del;
+      double shift =  (double)rand() * dL / (RAND_MAX) - dL;
+      shift *= olx_sign(rand() - RAND_MAX / 2);
       cc[ci] += shift;
     }
     a.ccrd() = au.Fractionalise(cc);
@@ -13260,6 +13261,7 @@ void XLibMacros::macWigl(TStrObjList& Cmds, const TParamList& Options,
       evecd q = r.GetQuad();
       for (int qi = 0; qi < 3; qi++) {
         double shift = 0.5 + (double)rand() * dU / (2.0*(double)RAND_MAX);
+        shift *= olx_sign(rand() - RAND_MAX / 2);
         int idx = TEllipsoid::linear_to_shelx(qi);
         r.SetQuad(idx, r.GetQuad(idx) * shift);
       }
