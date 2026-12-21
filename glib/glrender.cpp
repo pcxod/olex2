@@ -1774,6 +1774,9 @@ void TGlRenderer::LibStereo(const TStrObjList& Params, TMacroData& E) {
     else if (StereoFlag == glStereoHardware) {
       E.SetRetVal<olxstr>("hardware");
     }
+    else if (StereoFlag == glStereoInterlace) {
+      E.SetRetVal<olxstr>("interlace");
+    }
     else {
       E.SetRetVal<olxstr>("none");
     }

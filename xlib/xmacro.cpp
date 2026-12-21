@@ -3256,7 +3256,7 @@ void XLibMacros::ChangeCell(const mat3d& tm, const TSpaceGroup& new_sg,
         if (h_d.DistanceTo(h_i) > 1e-3) {
           continue;
         }
-        new_refs.Add(new TReflection(h_i, hklf[i].GetI(), hklf[i].GetS()));
+        new_refs.Add((new TReflection(hklf[i]))->SetHkl(h_i));
       }
       THklFile::SaveToFile(resHKL_FN, new_refs);
       xapp.XFile().GetRM().SetHKLSource(resHKL_FN);
