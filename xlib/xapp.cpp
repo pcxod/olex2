@@ -1665,7 +1665,12 @@ olxstr TXApp::GetPlatformString_(bool full) const {
     return rv;
   }
 #ifdef _PYTHON
-  rv << ", Python: " << PY_VERSION;
+  olxstr pyv = Py_GetVersion();  // "3.13.17 (tags/v3.13.17:...) [MSC v.1942 64 bit (AMD64)]"
+  size_t sp = pyv.IndexOf(' ');
+  if (sp != InvalidIndex) {
+    pyv.SetLength(sp);           // "3.13.17"
+  }
+  rv << ", Python: " << pyv;
 #endif
   return rv;
 }
