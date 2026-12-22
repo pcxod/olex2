@@ -158,7 +158,7 @@ public:
     return !TEFile::Exists(GetIndexFileName());
   }
   /* checks the repository if in the settings, if down - then the default URL
-  (http://www.olex2.org/olex2-distro/, if down - checks the mirrors.txt file,
+  (https://secure.olex2.org/olex2-distro/, if down - checks the mirrors.txt file,
   if no valid repositories found, returns empty string
   */
   olxstr FindActiveRepositoryUrl() const {

@@ -624,6 +624,29 @@ void UpdateAPI::GetAvailableMirrors(TStrList& res) const {
       res.Insert(0, settings.repository);
     }
   }
+  /* Older installations saved http://www(2).olex2.org/... as their
+  repository; never fetch the official distribution over plain HTTP. Plain
+  HTTP mirrors on other hosts (e.g. a local lab mirror configured by the user)
+  are left alone as they are an explicit choice.
+  */
+  for (size_t i = res.Count(); i > 0; i--) {
+    const olxstr& r = res[i - 1];
+    if (!r.StartsFromi("http://")) {
+      continue;
+    }
+    olxstr host = r.SubStringFrom(7);
+    const size_t si = host.IndexOf('/');
+    if (si != InvalidIndex) {
+      host.SetLength(si);
+    }
+    const size_t ci = host.IndexOf(':');
+    if (ci != InvalidIndex) {
+      host.SetLength(ci);
+    }
+    if (host.Equalsi("olex2.org") || host.EndsWithi(".olex2.org")) {
+      res.Delete(i - 1);
+    }
+  }
 }
 //.............................................................................
 void UpdateAPI::GetAvailableRepositories(TStrList& res) const {
@@ -708,9 +731,13 @@ olxstr UpdateAPI::AddTagPart(const olxstr& path, bool Update) const {
 const TStrList& UpdateAPI::GetDefaultRepositories() {
   static TStrList rv;
   if (rv.IsEmpty()) {
+    /* HTTPS only: a plain-HTTP fallback lets anyone on the network block
+    the HTTPS connection and serve their own index.ind and files - the MD5
+    digests in the index do not help as they come over the same connection.
+    */
     rv.Add("https://secure.olex2.org/olex2-distro/");
-    rv.Add("http://www.olex2.org/olex2-distro/");
-    rv.Add("http://www2.olex2.org/olex2-distro/");
+    rv.Add("https://www.olex2.org/olex2-distro/");
+    rv.Add("https://www2.olex2.org/olex2-distro/");
   }
   return rv;
 }

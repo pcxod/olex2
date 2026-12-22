@@ -1867,11 +1867,11 @@ bool TMainForm::Dispatch(int MsgId, short MsgSubId, const IOlxObject *Sender,
   else if (MsgId == ID_UpdateThreadTerminate) {
     volatile olx_scope_cs cs(TBasicApp::GetCriticalSection());
     _UpdateThread = 0;
-
     if (UpdateProgress != 0) {
       delete UpdateProgress;
       UpdateProgress = 0;
     }
+    SetStatusText((olxstr(FXApp->GetBaseDir()) <<  ", finished.").u_str());
   }
   else if (MsgId == ID_UpdateThreadDownload) {
     volatile olx_scope_cs cs(TBasicApp::GetCriticalSection());
