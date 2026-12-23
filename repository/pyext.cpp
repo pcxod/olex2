@@ -524,7 +524,7 @@ PyObject* runPrintText(PyObject* self, PyObject* args) {
     bool nl = false;
     if (s.EndsWith("\r\n")) {
       nl = true;
-      s.SetLength(s.Length() - 1);
+      s.SetLength(s.Length() - 2);
     }
     else if (s.EndsWith('\n') || s.EndsWith('\r')) {
       nl = true;

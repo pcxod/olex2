@@ -57,6 +57,7 @@
   #include "wxzipfs.h"
   #include "wx/clipbrd.h"
   #include "wx/thread.h"
+  #include "wx/evtloop.h"
 #elif __WIN32__
   #include "wglscene.h"
   #include <WinGDI.h>
@@ -4099,15 +4100,15 @@ void TGXApp::UpdateLabels()  {
     r.GetObject(i).UpdateLabel();
   }
 }
+//..............................................................................
 void TGXApp::Update() {
   Draw();
 #ifdef __WXWIDGETS__
-  /* old: dispatched from any thread; Update() is reached from Python worker
-  threads too, and only the main thread may run the event loop
-  if (wxTheApp->Pending()) {
-  */
-  if (wxIsMainThread() && wxTheApp->Pending()) {
-    wxTheApp->Dispatch();
+  // only the main thread may run the event loop; DispatchTimeout(0) handles
+  // one queued event if there is one and never waits (Dispatch() does on wxOSX)
+  if (wxIsMainThread()) {
+    if (wxEventLoopBase* loop = wxEventLoopBase::GetActive())
+      loop->DispatchTimeout(0);
   }
 #endif
 }
