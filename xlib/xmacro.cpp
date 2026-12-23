@@ -10604,6 +10604,12 @@ void XLibMacros::macExport(TStrObjList& Cmds, const TParamList& Options,
         }
         return;
       }
+      // other programs would read Fc^2 as the measured intensity
+      else if (lines.Count() > 1 && THklFile::IsList4Line(lines[1])) {
+        THklFile hkl;
+        hkl.LoadFromStrings(lines, false);
+        hkl.SaveToFile(hkl_name);
+      }
       else {
         TEFile::WriteLines(hkl_name, lines);
       }

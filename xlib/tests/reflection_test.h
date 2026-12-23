@@ -7,7 +7,7 @@
 * the root folder.                                                            *
 ******************************************************************************/
 
-#include "reflection.h"
+#include "hkl.h"
 
 namespace test  {
 
@@ -69,5 +69,42 @@ void reflection_tests(OlxTests& t)  {
   if( !ref.FromNString("-1.          0   1   2   10.00    1.00   0") ||
        olxstr(ref.ToNString()) != "-1.          0   1   2   10.00    1.00   0" )
     throw TFunctionFailedException(__OlxSourceInfo, "FromNString");
+}
+
+static void check_hkl(const TStrList& lines, size_t count, double I, double s,
+  int batch, const char* what)
+{
+  THklFile hkl;
+  hkl.LoadFromStrings(lines, false);
+  if (hkl.RefCount() != count || hkl[1].GetH() != 2 || hkl[1].GetI() != I ||
+    hkl[1].GetS() != s || hkl[1].GetBatch() != batch)
+  {
+    throw TFunctionFailedException(__OlxSourceInfo, what);
+  }
+}
+
+void hkl_format_tests(OlxTests& t) {
+  t.description = __OlxSrcInfo;
+  const int nb = TReflection::NoBatchSet;
+  // LIST 4 as in COD 7221143: the first line has lost its leading spaces
+  TStrList l;
+  l << " 1   0   0    26985.60    26715.33    407.80 o"
+    << "   2   0   0     5421.34     5642.50    100.29 o"
+    << "   3   0   0      146.19       92.06     12.78 x"
+    << "   4   0   0        1.10       -0.53      0.78 <";
+  check_hkl(l, 4, 5642.50, 100.29, nb, "LIST 4");
+  l.Insert(0, EmptyString());
+  check_hkl(l, 4, 5642.50, 100.29, nb, "LIST 4 after an empty line");
+  l.Clear();
+  l << "   1   0   0   10.00    1.00   1" << "   2   0   0   20.00    2.00   2";
+  check_hkl(l, 2, 20, 2, 2, "HKLF 4 with batch");
+  l.Clear();
+  l << "   1   0   0   10.00    1.00   1 a" << "   2   0   0   20.00    2.00   2 a";
+  if (THklFile::IsList4Line(l[0]) || !THklFile::IsHKLFileLine(l[0])) {
+    throw TFunctionFailedException(__OlxSourceInfo, "HKLF 4 with a comment");
+  }
+  l.Clear();
+  l << "1 0 0 10.00 1.00" << "2 0 0 20.00 2.00";
+  check_hkl(l, 2, 20, 2, nb, "free format");
 }
 };  //namespace test

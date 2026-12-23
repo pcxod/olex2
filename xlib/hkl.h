@@ -119,6 +119,10 @@ public:
   static bool IsHKLFileLine(const olxstr& l, const TSizeList &format);
   // 5 or 6 space-separated numbers: h k l I sigma [batch]
   static bool IsFreeHKLLine(const olxstr& l);
+  /* a SHELXL LIST 4 table row: h k l Fc^2 Fo^2 sigma(Fo^2) status. Some CIFs
+  have this table in _shelx_hkl_file; the measured data is the second value
+  */
+  static bool IsList4Line(const olxstr& l);
   // saves to file a list of reflections
   static void SaveToFile(const olxstr& FN, const TRefPList& Reflections);
   // saves to file a list of reflections

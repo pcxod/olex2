@@ -143,7 +143,7 @@ olx_object_ptr<TIns> THklFile::LoadFromStrings(const TStrList& SL,
   }
   try {
     Clear();
-    bool free = format.Equals("free");
+    bool free = format.Equals("free"), list4 = false;
     size_t start = 0;
     /* data not in the 3I4,2F8 layout: F9.2 or space-separated columns, or a
     "SHELXL file:" header of a few lines before the fixed columns. Skip to the
@@ -154,7 +154,8 @@ olx_object_ptr<TIns> THklFile::LoadFromStrings(const TStrList& SL,
         if (IsHKLFileLine(SL[start])) {
           break;
         }
-        if (IsFreeHKLLine(SL[start])) {
+        list4 = IsList4Line(SL[start]);
+        if (list4 || IsFreeHKLLine(SL[start])) {
           free = true;
           break;
         }
@@ -171,7 +172,19 @@ olx_object_ptr<TIns> THklFile::LoadFromStrings(const TStrList& SL,
           HasBatch = true;
         }
       }
+      if (list4) {
+        TBasicApp::NewLogEntry() << "HKL: LIST 4 table (h k l Fc^2 Fo^2 sigma), "
+          "using Fo^2";
+      }
+      const size_t I_idx = list4 ? 4 : 3;
+      size_t skipped = 0;
       for (size_t i = start; i < SL.Count(); i++) {
+        if (list4 && !IsList4Line(SL[i])) {
+          if (!SL[i].IsEmpty()) {
+            skipped++;
+          }
+          continue;
+        }
         TStrList toks(SL[i], ' ');
         if (toks.Count() < 5 || (HasBatch && toks.Count() < 6)) {
           break;
@@ -180,8 +193,8 @@ olx_object_ptr<TIns> THklFile::LoadFromStrings(const TStrList& SL,
         try {
           ref = new TReflection(
             toks[0].ToInt(), toks[1].ToInt(), toks[2].ToInt(),
-            toks[3].ToDouble(),
-            toks[4].ToDouble());
+            toks[I_idx].ToDouble(),
+            toks[I_idx + 1].ToDouble());
         }
         catch (const TExceptionBase &) {
           // old: break; - dropped the rest of the file
@@ -198,6 +211,10 @@ olx_object_ptr<TIns> THklFile::LoadFromStrings(const TStrList& SL,
         UpdateMinMax(*ref);
         Refs.Add(ref);
         ref->SetTag(Refs.Count());
+      }
+      if (skipped != 0) {
+        TBasicApp::NewLogEntry(logWarning) << skipped <<
+          " lines of the LIST 4 table have been ignored";
       }
       return 0;
     }
@@ -732,7 +749,8 @@ olx_object_ptr<THklFile::ref_list> THklFile::FromTonto(const TStrList &l_) {
 //..............................................................................
 bool THklFile::IsHKLFileLine(const olxstr& l, const olxstr &format) {
   if (format.IsEmpty()) {
-    if (l.Length() >= 28) {
+    // F12.2 columns can cut into numbers at the F8.2 positions
+    if (l.Length() >= 28 && !IsList4Line(l)) {
       return (l.SubString(0, 4).IsNumber() && l.SubString(4, 4).IsNumber() &&
         l.SubString(8, 4).IsNumber() && l.SubString(12, 8).IsNumber() &&
         l.SubString(20, 8).IsNumber());
@@ -764,6 +782,23 @@ bool THklFile::IsFreeHKLLine(const olxstr& l) {
   }
   for (size_t i = 0; i < 5; i++) {
     if (i < 3 ? !toks[i].IsInt() : !toks[i].IsNumber()) {
+      return false;
+    }
+  }
+  return true;
+}
+//..............................................................................
+bool THklFile::IsList4Line(const olxstr& l) {
+  // shortcut: needs spaces between the indices, use the columns if |hkl| > 99
+  TStrList toks(l, ' ');
+  if (toks.Count() != 7 || toks[6].Length() != 1 || toks[6].IsNumber()) {
+    return false;
+  }
+  for (size_t i = 0; i < 6; i++) {
+    // the '.' tells it from h k l I sigma batch and a comment
+    if (i < 3 ? !toks[i].IsInt() :
+      !(toks[i].IsNumber() && toks[i].Contains('.')))
+    {
       return false;
     }
   }

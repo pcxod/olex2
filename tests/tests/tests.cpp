@@ -100,6 +100,7 @@ int main(int argc, char* argv[]) {
   tests.Add(&test::vcov_test);
   tests.Add(&test::IndexRangeTest);
   tests.Add(&test::reflection_tests);
+  tests.Add(&test::hkl_format_tests);
   tests.Add(&test::EValueTests);
   tests.Add(&test::cell_reduction_test);
   tests.Add(&test::AlgTests);
