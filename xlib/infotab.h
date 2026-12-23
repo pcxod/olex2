@@ -72,6 +72,8 @@ public:
   short GetType() const { return Type; }
 
   bool IsValid() const;
+  // SHELX: distance from the first atom to the centroid of the others
+  bool IsD2CG() const { return ParamName.Equalsi("D2CG"); }
 
   olxstr GetName() const {
     return olxstr(Type == infotab_htab ? "HTAB" :

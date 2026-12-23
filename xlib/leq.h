@@ -70,11 +70,12 @@ class XVar :public IOlxObject {
   TPtrList<XVarReference> References;  // owed from the Parent
   TPtrList<XLEQ> Equations; // equations using this variable
   size_t Id;
+  bool Fixed; // only BASF, 10+x in the INS
 public:
   XVarManager& Parent;
 
   XVar(XVarManager& parent, double val=0.5, double esd=0)
-    : Value(val), Esd(esd), Id(InvalidIndex),
+    : Value(val), Esd(esd), Id(InvalidIndex), Fixed(false),
     Parent(parent)
   {}
   ~XVar();
@@ -102,6 +103,7 @@ public:
   DefPropP(double, Value)
   DefPropP(double, Esd)
   DefPropP(size_t, Id)
+  DefPropBIsSet(Fixed)
 
   bool IsReserved() const;
   TIString ToString() const;

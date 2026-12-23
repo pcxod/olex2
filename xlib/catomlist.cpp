@@ -651,14 +651,14 @@ void AtomRefList::EnsureAtomGroups(const RefinementModel& rm,
 {
   for (size_t i = 0; i < al.Count(); i += group_size) {
     bool valid = true;
-    for (size_t j = i; j < group_size; j++) {
+    for (size_t j = i; j < i + group_size; j++) {
       if (j >= al.Count() || al.IsNull(j) || al[j].GetAtom().IsDeleted()) {
         valid = false;
         break;
       }
     }
     if (!valid) {
-      for (size_t j = i; j < group_size; j++) {
+      for (size_t j = i; j < i + group_size; j++) {
         if (j >= al.Count()) {
           break;
         }

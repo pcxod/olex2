@@ -417,7 +417,8 @@ TDoubleList::const_list_type RefinementModel::GetScales() const {
 olxstr RefinementModel::GetBASFStr() const {
   olxstr rv;
   for (size_t bi = 0; bi < Vars.GetBASFCount(); bi++) {
-    rv << ' ' << Vars.GetBASF(bi).GetValue();
+    const XVar &v = Vars.GetBASF(bi);
+    rv << ' ' << (v.IsFixed() ? 10 + v.GetValue() : v.GetValue());
   }
   return rv.IsEmpty() ? rv : rv.SubStringFrom(1);
 }
@@ -487,7 +488,7 @@ InfoTab& RefinementModel::AddCONF() {
 bool RefinementModel::HasRTABs() const {
   for (size_t i = 0; i < InfoTabCount(); i++) {
     const InfoTab& t = GetInfoTab(i);
-    if (t.GetType() == infotab_rtab && t.IsValid()) {
+    if (t.GetType() == infotab_rtab && !t.IsD2CG() && t.IsValid()) {
       return true;
     }
   }
@@ -501,7 +502,8 @@ TTypeList<cif_dp::cetTable>::const_list_type
   TTypeList<cif_dp::cetTable> rv;
   for (size_t i = 0; i < InfoTabCount(); i++) {
     const InfoTab& t = GetInfoTab(i);
-    if (t.GetType() == infotab_rtab && t.IsValid()) {
+    // the CIF geometry loops have no place for a distance to a centroid
+    if (t.GetType() == infotab_rtab && !t.IsD2CG() && t.IsValid()) {
       rtabs << t;
     }
   }
@@ -2539,11 +2541,14 @@ PyObject* RefinementModel::PyExport(bool export_conn) {
       HKLF_mat[1][0], HKLF_mat[1][1], HKLF_mat[1][2],
       HKLF_mat[2][0], HKLF_mat[2][1], HKLF_mat[2][2]));
   if (HKLF == 2 || HKLF > 4) {  // special case, twin entry also has BASF!
-    PyObject* basf = PyTuple_New(Vars.GetBASFCount());
+    PyObject* basf = PyTuple_New(Vars.GetBASFCount()),
+      *basf_fixed = PyTuple_New(Vars.GetBASFCount());
     for (size_t i = 0; i < Vars.GetBASFCount(); i++) {
       PyTuple_SetItem(basf, i, Py_BuildValue("d", Vars.GetBASF(i).GetValue()));
+      PyTuple_SetItem(basf_fixed, i, PyBool_FromLong(Vars.GetBASF(i).IsFixed()));
     }
     PythonExt::SetDictItem(hklf, "basf", basf);
+    PythonExt::SetDictItem(hklf, "basf_fixed", basf_fixed);
   }
   PythonExt::SetDictItem(main, "hklf", hklf);
   {
@@ -2573,7 +2578,8 @@ PyObject* RefinementModel::PyExport(bool export_conn) {
   }
   if (TWIN_set) {
     PyObject* twin = PyDict_New(),
-      *basf = PyTuple_New(Vars.GetBASFCount());
+      *basf = PyTuple_New(Vars.GetBASFCount()),
+      *basf_fixed = PyTuple_New(Vars.GetBASFCount());
     PythonExt::SetDictItem(twin, "n", Py_BuildValue("i", TWIN_n));
     PythonExt::SetDictItem(twin, "matrix",
       Py_BuildValue("(ddd)(ddd)(ddd)", TWIN_mat[0][0], TWIN_mat[0][1], TWIN_mat[0][2],
@@ -2581,8 +2587,10 @@ PyObject* RefinementModel::PyExport(bool export_conn) {
         TWIN_mat[2][0], TWIN_mat[2][1], TWIN_mat[2][2]));
     for (size_t i = 0; i < Vars.GetBASFCount(); i++) {
       PyTuple_SetItem(basf, i, Py_BuildValue("d", Vars.GetBASF(i).GetValue()));
+      PyTuple_SetItem(basf_fixed, i, PyBool_FromLong(Vars.GetBASF(i).IsFixed()));
     }
     PythonExt::SetDictItem(twin, "basf", basf);
+    PythonExt::SetDictItem(twin, "basf_fixed", basf_fixed);
     PythonExt::SetDictItem(main, "twin", twin);
   }
   if (SHEL_set) {

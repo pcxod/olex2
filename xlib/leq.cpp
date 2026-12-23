@@ -277,6 +277,7 @@ void XVarManager::Assign(const XVarManager& vm) {
     }
     XVar *v = new XVar(*this, vm.ReservedVars[i].GetValue());
     v->SetEsd(vm.ReservedVars[i].GetEsd());
+    v->SetFixed(vm.ReservedVars[i].IsFixed());
     v->SetId(Vars.Count() + i);
     ReservedVars.Add(v);
   }
@@ -687,7 +688,10 @@ void XVarManager::ToDataItem(TDataItem& item) const {
   TDataItem& rvars = item.AddItem("rvars");
   if (!ReservedVars.IsEmpty()) {
     for (size_t i = 0; i < ReservedVars.Count() - 1; i++) {
-      rvars.AddItem("item", ReservedVars[i].ToString());
+      TDataItem& ri = rvars.AddItem("item", ReservedVars[i].ToString());
+      if (ReservedVars[i].IsFixed()) {
+        ri.AddField("fixed", TrueString());
+      }
     }
     if (HasEXTI()) {
       rvars.AddField("EXTI", GetEXTI().ToString());
@@ -739,8 +743,10 @@ void XVarManager::FromDataItem(const TDataItem& item) {
     TDataItem* rvars = item.FindItem("rvars");
     if (rvars != 0) {
       for (size_t i = 0; i < rvars->ItemCount(); i++) {
-        TEValueD x = rvars->GetItemByIndex(i).GetValue();
+        const TDataItem& ri = rvars->GetItemByIndex(i);
+        TEValueD x = ri.GetValue();
         XVar *v = new XVar(*this, x.GetV(), x.GetE());
+        v->SetFixed(ri.FindField("fixed", FalseString()).ToBool());
         v->SetId(ReservedVars.Count() + Vars.Count());
         ReservedVars.Add(v);
       }
@@ -911,8 +917,12 @@ void XVarManager::SetBASF(const TStrList& bs) {
   size_t cnt = ReservedVars.Count();
   ReservedVars.SetCapacity(cnt + bs.Count());
   for (size_t i = 0; i < bs.Count(); i++) {
-    ReservedVars.Insert(ReservedVars.Count() - 1,
-      new XVar(*this, bs[i].ToDouble()));
+    double val = bs[i].ToDouble();
+    // SHELX: 10+x is a fraction fixed at x
+    bool fixed = val >= 10 && val <= 11;
+    XVar *v = new XVar(*this, fixed ? val - 10 : val);
+    v->SetFixed(fixed);
+    ReservedVars.Insert(ReservedVars.Count() - 1, v);
   }
   for (size_t i = 0; i < ReservedVars.Count(); i++) {
     if (!ReservedVars.IsNull(i)) {

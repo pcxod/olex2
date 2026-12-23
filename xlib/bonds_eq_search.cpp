@@ -179,6 +179,12 @@ void IBondsSymmEqTask::init_equivs(TPtrList<TCAtom>& Atoms,
   }
 }
 //..............................................................................
+// different parts or elements (mixed site) - not duplicates of one atom
+static bool SharesSite(const TCAtom &a, const TCAtom &b) {
+  return a.GetPart() != b.GetPart() || (a.GetType() != b.GetType() &&
+    a.GetType() != iQPeakZ && b.GetType() != iQPeakZ);
+}
+//..............................................................................
 void IBondsSymmEqTask::process_1(TPtrList<TCAtom>& Atoms, size_t ind, size_t i,
   const smatd_list& Matrices,  bool check_t,
   olx_critical_section* cs)
@@ -205,7 +211,7 @@ void IBondsSymmEqTask::process_1(TPtrList<TCAtom>& Atoms, size_t ind, size_t i,
       AU.CellToCartesian(v);
       const double qd = v.QLength();
       if (qd < 1e-4) {
-        if (Atoms[i]->GetPart() != Atoms[ind]->GetPart()) {
+        if (SharesSite(*Atoms[i], *Atoms[ind])) {
           continue;
         }
         if (Atoms[ind]->GetType() == iQPeakZ) {
@@ -240,9 +246,7 @@ void IBondsSymmEqTask::process_1(TPtrList<TCAtom>& Atoms, size_t ind, size_t i,
         Atoms[ind]->SetDeleted(true);
         break;
       }
-      if (Atoms[i]->GetPart() != Atoms[ind]->GetPart() ||
-        Atoms[i]->GetPart() < 0)
-      {
+      if (SharesSite(*Atoms[i], *Atoms[ind]) || Atoms[i]->GetPart() < 0) {
         continue;
       }
       if (Atoms[i]->GetParentAfixGroup() == 0) {
@@ -447,7 +451,7 @@ void TBondsSymmEqTaskShells::ProcessMatch(TCAtom *atom, AtomInfo *match, double 
   const 
 {
   if (qd < 1e-4) {
-    if (atom->GetPart() != match->atom->GetPart()) {
+    if (SharesSite(*atom, *match->atom)) {
       return;
     }
     if (atom->GetType() == iQPeakZ) {
